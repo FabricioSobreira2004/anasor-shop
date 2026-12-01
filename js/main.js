@@ -3150,7 +3150,7 @@ function montarAnjosDestaque(secao) {
   secao.innerHTML = `
     <div class="anjos-destaque__conteudo">
       <p class="anjos-destaque__eyebrow reveal">&#10022; Lembrança de Batizado &middot; 1&ordf; Eucaristia &middot; Natal</p>
-      <h2 class="anjos-destaque__titulo reveal">Anjos de Luz: lembrança de Batizado e Primeira Eucaristia</h2>
+      <h2 class="anjos-destaque__titulo reveal">Anjos de Luz: lembrança de <span class="anjos-destaque__chave">Batizado</span> e <span class="anjos-destaque__chave">Primeira Eucaristia</span></h2>
       <p class="anjos-destaque__texto reveal">
         Modelados à mão, com terço dourado e uma luz que escapa pelos
         furinhos da saia &mdash; para presentear no Natal ou abençoar a
@@ -3335,14 +3335,22 @@ function montarSecaoPizza(secao) {
       </text>
     </svg>`;
 
+  // .pizza-corner__conteudo (rodada 2026-12-01): container ~1100px,
+  // mesmo princípio do cartão de .anjos-destaque — antes título/vídeos/
+  // grade "flutuavam" soltos na largura inteira da seção, reforçando a
+  // sensação de "laranjão cobrindo a tela toda" (pedido explícito).
+  // O selo giratório fica DE FORA (é um detalhe de canto, position:
+  // absolute relativo à seção inteira, não ao cartão estreito).
   secao.innerHTML = `
     ${seloGiratorioHTML}
-    <p class="produto-destaque__etiqueta">&#127829; Novidade do Ateliê</p>
-    <h2 class="pizza-corner__titulo reveal">Hora da <span class="realce realce--ouro">Pizza</span></h2>
-    <p class="pizza-corner__subtitulo reveal">Pratos nascidos numa casa que leva pizza a sério — tem até <span class="realce">forno a lenha</span>. Cada fatia é <span class="realce">pintada à mão</span>, uma de cada vez.</p>
-    <ul class="pizza-video-carrossel">${videoCardsHTML}</ul>
-    <div class="produtos-grid" data-grade-produtos="pizza-cards" data-manual>
-      ${montarSlidesCarrossel([...pratos, null], cardsPorSlideCarrossel(), criarCard)}
+    <div class="pizza-corner__conteudo">
+      <p class="produto-destaque__etiqueta">&#127829; Novidade do Ateliê</p>
+      <h2 class="pizza-corner__titulo reveal">Hora da <span class="realce realce--ouro">Pizza</span></h2>
+      <p class="pizza-corner__subtitulo reveal">Pratos nascidos numa casa que leva pizza a sério — tem até <span class="realce">forno a lenha</span>. Cada fatia é <span class="realce">pintada à mão</span>, uma de cada vez.</p>
+      <ul class="pizza-video-carrossel">${videoCardsHTML}</ul>
+      <div class="produtos-grid" data-grade-produtos="pizza-cards" data-manual>
+        ${montarSlidesCarrossel([...pratos, null], cardsPorSlideCarrossel(), criarCard)}
+      </div>
     </div>
   `;
   secao.hidden = false;

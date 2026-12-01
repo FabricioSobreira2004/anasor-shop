@@ -119,6 +119,29 @@
   --marca-vaso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%233E2E22' stroke-width='2' opacity='0.1'%3E%3Cellipse cx='120' cy='60' rx='26' ry='6'/%3E%3Cpath d='M96 62 C90 78 92 84 110 100 C86 120 74 146 74 168 C74 198 96 212 120 212 C144 212 166 198 166 168 C166 146 154 120 130 100 C148 84 150 78 144 62'/%3E%3C/svg%3E");
 
   --marca-flor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none' stroke='%233E2E22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.1'%3E%3Cpath d='M140 96 C144 132 128 152 134 180 C138 202 128 216 120 228'/%3E%3Cpath d='M138 74 C120 74 106 60 112 44 C126 40 140 54 138 74'/%3E%3Cpath d='M140 70 C130 52 128 30 140 20 C152 30 152 54 140 70'/%3E%3Cpath d='M144 70 C158 52 180 46 192 54 C186 70 162 78 144 70'/%3E%3Cpath d='M146 76 C166 76 182 86 180 102 C164 106 144 94 146 76'/%3E%3Cpath d='M140 80 C132 96 116 106 102 104 C104 88 122 76 140 80'/%3E%3Cellipse cx='141' cy='71' rx='7' ry='6'/%3E%3Cpath d='M133 152 C121 146 116 132 124 122 C134 128 137 142 133 152'/%3E%3Cpath d='M133 182 C147 180 158 168 158 154 C144 156 132 170 133 182'/%3E%3Cpath d='M129 128 C123 120 123 108 131 104 C137 110 137 122 129 128'/%3E%3C/svg%3E");
+
+  /* ---- Rodada 2026-12-01: 2 marcas d'água NOVAS, temáticas (pedido
+     explícito — "pode ser diferente das outras do site"), só pras 2
+     seções escuras da Home que ainda não tinham nenhuma (Anjos de Luz
+     e Hora da Pizza). Mesma técnica das marcas acima (stroke fino,
+     opacity baixa embutida no próprio SVG), cor dourada clara
+     (--cor-ouro-claro, #D4A574) em vez da --cor-texto escura: as duas
+     seções têm fundo quase preto, então a marca precisa ser CLARA (o
+     mesmo motivo de --marca-monograma-clara existir).
+     --marca-estrela: uma estrelinha de 4 pontas (brilho), ladrilhada
+       em espaçamento largo e repetida em 2 tamanhos (grande + 3
+       pequenas ao redor) — remete ao "brilho dourado" dos Anjos de
+       Luz sem desenhar um anjo inteiro (arriscado ficar tosco num
+       ícone tão pequeno). */
+  --marca-estrela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none' stroke='%23D4A574' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.12'%3E%3Cpath d='M160 100 C168 140 180 152 220 160 C180 168 168 180 160 220 C152 180 140 168 100 160 C140 152 152 140 160 100 Z'/%3E%3Cpath d='M70 50 C74 66 78 70 94 74 C78 78 74 82 70 98 C66 82 62 78 46 74 C62 70 66 66 70 50 Z'/%3E%3Cpath d='M255 210 C258 222 261 225 273 228 C261 231 258 234 255 246 C252 234 249 231 237 228 C249 225 252 222 255 210 Z'/%3E%3Ccircle cx='250' cy='70' r='4'/%3E%3Ccircle cx='55' cy='235' r='4'/%3E%3C/svg%3E");
+
+  /* --marca-pizza: uma pizza vista de cima em traço fino (círculo +
+     linhas de corte em fatias, bem aberto — 6 fatias, não 8: com só 2
+     linhas a mais já ficava "roda de bicicleta" de tão cheio num
+     ladrilho pequeno) + um círculo pontilhado por dentro (a "borda da
+     massa"). Repete sozinha, ladrilho grande (320px) pra ficar bem
+     discreta atrás do laranja/terracota da seção. */
+  --marca-pizza: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320' fill='none' stroke='%23F6E8D2' stroke-width='2' stroke-linecap='round' opacity='0.08'%3E%3Ccircle cx='160' cy='160' r='78'/%3E%3Ccircle cx='160' cy='160' r='58' stroke-dasharray='1 10'/%3E%3Cpath d='M160 82 L160 238'/%3E%3Cpath d='M98 98 L222 222'/%3E%3Cpath d='M98 222 L222 98'/%3E%3C/svg%3E");
 }
 
 /* ============================================
@@ -6921,20 +6944,49 @@ footer {
    baixo saindo — dá o relevo "de prato" sem precisar de SVG externo.
    --transicao-topo-cor: funde com --cor-texto (a seção de cima,
    "Escolha do Ateliê", ver index.html — a Leva 2 moveu esta seção pra
-   logo depois dela). */
+   logo depois dela).
+   Rodada 2026-12-01 (pedido explícito): "muito grande, laranjão na
+   tela inteira, sem marca d'água". Padding vertical bem menor (era
+   --espaco-secao + 1.5rem, quase 5.5rem) e --marca-pizza nova atrás de
+   tudo — mesma ideia de .anjos-destaque, marca própria em vez da
+   --marca-monograma genérica do resto do site. O conteúdo (título,
+   vídeos, grade) agora mora em .pizza-corner__conteudo (ver
+   montarSecaoPizza, js/main.js), um cartão mais estreito (~1100px) e
+   de cantos arredondados — a SEÇÃO em si continua de ponta a ponta
+   (mantém a transição de cor com a seção de cima/baixo), só o
+   conteúdo visível ficou mais contido. */
 .pizza-corner {
   position: relative;
-  padding: calc(var(--espaco-secao) + 1.5rem) 5% calc(var(--espaco-secao) + 1rem);
+  padding: 2.5rem 5% 2.25rem;
   text-align: center;
   color: var(--cor-fundo);
   overflow: hidden;
   background-image:
     radial-gradient(ellipse 55% 40% at 15% 95%, rgba(255, 138, 61, 0.35), transparent 70%),
     radial-gradient(ellipse 45% 35% at 85% 100%, rgba(255, 94, 31, 0.3), transparent 70%),
+    var(--marca-pizza),
     linear-gradient(165deg, #9E4F2E 0%, #6B2E17 55%, #2E130B 100%);
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+  background-size: auto, auto, 320px, auto;
 
   --transicao-topo-cor: var(--cor-texto);
   --transicao-topo-cor-fraca: rgba(62, 46, 34, 0.35); /* --cor-texto a 35% */
+}
+
+/* Cartão de conteúdo: mesmo princípio do .anjos-destaque__conteudo —
+   borda clara translúcida fina + cantos arredondados + um fundo um
+   pouco mais escuro que o degradê da seção, pra "fechar" o bloco em
+   vez de deixá-lo solto na largura inteira (pedido explícito:
+   "container mais estreito"/"cantos arredondados"). */
+.pizza-corner__conteudo {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.75rem 1.75rem;
+  border: 1px solid rgba(246, 232, 210, 0.3);
+  border-radius: 22px;
+  background-color: rgba(20, 8, 3, 0.22);
 }
 
 /* Divisor curvo NA BASE (saída pra "Café da Tarde", bege): uma elipse
@@ -6958,15 +7010,15 @@ footer {
 
 .pizza-corner__titulo {
   position: relative;
-  font-size: 1.75rem;
-  margin: 0.5rem auto 0.75rem;
+  font-size: 1.5rem;
+  margin: 0.5rem auto 0.65rem;
   color: var(--cor-fundo);
 }
 
 .pizza-corner__subtitulo {
   position: relative;
   max-width: 480px;
-  margin: 0 auto 2rem;
+  margin: 0 auto 1.25rem;
   font-size: 1rem;
   line-height: 1.6;
   color: rgba(251, 246, 239, 0.88);
@@ -7032,8 +7084,8 @@ footer {
   gap: 1.25rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 0.5rem 0.25rem 1.5rem;
-  margin: 0 auto 2.5rem;
+  padding: 0.5rem 0.25rem 1.25rem;
+  margin: 0 auto 1.5rem;
   max-width: 920px;
   list-style: none;
   /* esconde a barra de rolagem (visual, não funcional) nos navegadores
@@ -7048,7 +7100,7 @@ footer {
 .pizza-video-card {
   position: relative;
   flex: 0 0 auto;
-  width: 200px;
+  width: 168px;
   aspect-ratio: 9 / 16;
   scroll-snap-align: center;
   border-radius: 28px;
@@ -7150,13 +7202,16 @@ footer {
 
 @media (max-width: 768px) {
   .pizza-corner {
-    padding: var(--espaco-secao-mobile) 6%;
+    padding: 1.75rem 5%;
+  }
+  .pizza-corner__conteudo {
+    padding: 1.25rem 1.1rem 1.4rem;
   }
   .pizza-corner__titulo {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
   }
   .pizza-video-card {
-    width: 168px;
+    width: 144px;
   }
 }
 
@@ -7167,22 +7222,47 @@ footer {
    dourado (--cor-ouro-claro em degradê radial) — DIFERENTE do marrom
    chapado de .edicao-surpresa, pra esta seção não parecer uma cópia
    dela logo depois do banner.
+   Rodada 2026-12-01 (pedido explícito): a seção ocupava a tela
+   INTEIRA (padding vertical de --espaco-secao OUTRA VEZ em cima da
+   foto 4:5 já alta) e fundo marrom chapado sem nenhuma marca d'água.
+   Ajustes: padding vertical bem menor (cabe quase inteira numa tela
+   de notebook), --marca-estrela nova no fundo, bloco de conteúdo virou
+   um CARTÃO (borda dourada fina + cantos arredondados — pedido
+   explícito), título em cor de destaque com "Batizado"/"Primeira
+   Eucaristia" realçados (ver .anjos-destaque__chave, montados em
+   montarAnjosDestaque, js/main.js). Posição também mudou — ver
+   comentário em index.html (agora depois das subcategorias, antes de
+   "Queridinhos do Ateliê").
    ============================================================ */
 .anjos-destaque {
-  padding: var(--espaco-secao) 5%;
+  padding: 2.75rem 5%;
   text-align: center;
   position: relative;
   overflow: hidden;
   background-image:
     radial-gradient(ellipse 70% 60% at 50% 0%, rgba(212, 165, 116, 0.22), transparent 70%),
+    var(--marca-estrela),
     linear-gradient(165deg, #2b1f17 0%, var(--cor-texto) 100%);
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-size: auto, 320px, auto;
 }
 
+/* Cartão: largura máx. ~1100px (pedido explícito) + borda dourada fina
+   + cantos arredondados, fechando o bloco inteiro (título, foto,
+   cards, CTA) num painel só — antes o conteúdo "flutuava" solto sobre
+   o fundo marrom, sem nenhum limite visual. Fundo levemente mais
+   escuro que a seção (não é 100% transparente): ajuda o cartão a se
+   distinguir do degradê atrás dele, mesmo quando os dois são tons de
+   marrom parecidos. */
 .anjos-destaque__conteudo {
   max-width: 1100px;
   margin: 0 auto;
   position: relative;
   z-index: 1;
+  padding: 1.75rem 2rem 2rem;
+  border: 1px solid rgba(184, 135, 62, 0.4);
+  border-radius: 22px;
+  background-color: rgba(20, 13, 8, 0.28);
 }
 
 .anjos-destaque__eyebrow {
@@ -7197,31 +7277,45 @@ footer {
   border: 1px solid rgba(212, 165, 116, 0.45);
   border-radius: 999px;
   padding: 0.45rem 1.1rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
 }
 
+/* Título: cor de destaque (era --cor-fundo, quase branco, "sem
+   destaque nenhum" — pedido explícito). .anjos-destaque__chave
+   realça SÓ "Batizado"/"Primeira Eucaristia" dentro do título (ver
+   montarAnjosDestaque, js/main.js): branco + negrito, lendo como um
+   2º acento sobre o dourado do resto do título. */
 .anjos-destaque__titulo {
-  color: var(--cor-fundo);
-  font-size: 2rem;
+  color: var(--cor-ouro-claro);
+  font-size: 1.7rem;
   max-width: 680px;
-  margin: 0 auto 1rem;
+  margin: 0 auto 0.85rem;
   text-wrap: balance;
+}
+
+.anjos-destaque__chave {
+  color: var(--cor-fundo);
+  font-weight: 700;
 }
 
 .anjos-destaque__texto {
   max-width: 560px;
-  margin: 0 auto 2.2rem;
+  margin: 0 auto 1.5rem;
   color: rgba(251, 246, 239, 0.82);
   line-height: 1.6;
 }
 
 .anjos-destaque__grid {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 2.2rem;
+  /* coluna da foto com largura PRÓPRIA (minmax trava um teto de
+     260px, não mais "0.9fr" esticando a foto até ~metade do cartão) —
+     pedido explícito: "foto principal menor". Os cards (1fr) ocupam o
+     resto do espaço sozinhos, "sem sobrar vazio" ao lado. */
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  gap: 1.6rem;
   align-items: center;
   text-align: left;
-  margin-bottom: 1.3rem;
+  margin-bottom: 1rem;
 }
 
 .anjos-destaque__foto {
@@ -7239,7 +7333,7 @@ footer {
      piso, 1fr deixa os 3 dividirem o espaço sobrando igualmente —
      nunca "esticam" de formas diferentes entre si. */
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 0.7rem;
 }
 
 .anjos-destaque__card {
@@ -7248,7 +7342,7 @@ footer {
   background-color: rgba(251, 246, 239, 0.07);
   border: 1px solid rgba(212, 165, 116, 0.3);
   border-radius: 14px;
-  padding: 0.8rem;
+  padding: 0.6rem;
   text-align: center;
   text-decoration: none;
   transition: transform 0.2s ease, background-color 0.2s ease;
@@ -7297,7 +7391,7 @@ footer {
 .anjos-destaque__atacado {
   font-size: 0.85rem;
   color: rgba(251, 246, 239, 0.7);
-  margin-bottom: 1.8rem;
+  margin-bottom: 1.3rem;
 }
 
 .anjos-destaque__acoes {
@@ -7321,17 +7415,20 @@ footer {
 
 @media (max-width: 768px) {
   .anjos-destaque {
-    padding: var(--espaco-secao-mobile) 6%;
+    padding: 1.75rem 5%;
+  }
+  .anjos-destaque__conteudo {
+    padding: 1.4rem 1.2rem 1.6rem;
   }
   .anjos-destaque__titulo {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
   }
   .anjos-destaque__grid {
     grid-template-columns: 1fr;
-    gap: 1.3rem;
+    gap: 1.1rem;
   }
   .anjos-destaque__foto {
-    max-width: 280px;
+    max-width: 220px;
     margin: 0 auto;
   }
   .anjos-destaque__cards {
