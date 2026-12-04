@@ -103,8 +103,79 @@ function medalhaoLogoEscuro(medalhaoUri, tamanho) {
   return `<div class="medalhao-assinatura" style="width:${tamanho}px;height:${tamanho}px;"><img src="${medalhaoUri}" alt="Assinatura Anasor Sobreira"></div>`;
 }
 
+// ============================================================
+// Slides de POST (1080x1350, usados por gerar-posts-dezembro.js pros 3
+// posts novos em tema escuro) — mesma receita visual dos stories acima,
+// só com a geometria de carrossel de feed em vez de story. P.svgIcone
+// (gerar-posts.js) é reaproveitado aqui pros ícones de "por que
+// comprar" (truck/credit-card/package/gem): já existem lá, coloridos só
+// na hora de chamar — não precisam de cópia em ICONES_ESCURO.
+// ============================================================
+const P = require('./gerar-posts.js');
+
+function slideCapaEscura(largura, altura, fotoUri, posicao, eyebrow, titulo, sub, medalhaoUri) {
+  return baseEscuro(largura, altura, `
+    <div class="cartao-foto" style="left:0;top:0;width:${largura}px;height:${altura}px;border-radius:0;box-shadow:none;">
+      <img src="${fotoUri}" alt="" style="object-position:${posicao};">
+    </div>
+    <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,8,5,0.93) 0%, rgba(12,8,5,0.55) 38%, rgba(12,8,5,0.05) 60%, transparent 74%);"></div>
+    <div style="position:absolute; left:72px; right:72px; bottom:96px; text-align:center;">
+      <p class="eyebrow">${P.escaparHtml(eyebrow)}</p>
+      <h1 class="titulo" style="font-size:80px; line-height:1.06; text-shadow:0 0 30px rgba(201,122,74,0.4);">${titulo}</h1>
+      <p style="margin-top:18px; font-size:30px; color:${COBRE_CLARO};">${P.escaparHtml(sub)}</p>
+    </div>
+    <div style="position:absolute; left:${largura - 72 - 108}px; top:${altura - 72 - 108}px; z-index:4;">${medalhaoLogoEscuro(medalhaoUri, 108)}</div>`, '');
+}
+
+function slideFotoEscura(largura, altura, fotoUri, posicao, legenda, medalhaoUri) {
+  return baseEscuro(largura, altura, `
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:40px; padding:90px 72px;">
+      <div class="cartao-foto" style="position:relative; width:100%; max-width:860px; flex:1 1 auto; min-height:0;">
+        <img src="${fotoUri}" alt="" style="object-position:${posicao};">
+      </div>
+      <p style="font-family:'Fraunces', serif; font-style:italic; font-size:36px; color:${CREME}; text-align:center; max-width:800px;">${P.escaparHtml(legenda)}</p>
+    </div>
+    <div style="position:absolute; left:${largura - 72 - 108}px; top:${altura - 72 - 108}px; z-index:4;">${medalhaoLogoEscuro(medalhaoUri, 108)}</div>`, '');
+}
+
+function slideConfiancaEscura(largura, altura, medalhaoUri, rostoUri) {
+  const itens = [
+    ['truck', 'Frete grátis para todo o Brasil'],
+    ['credit-card', 'Pix, crédito ou débito — via Mercado Pago'],
+    ['package', 'Envio em até 7 dias úteis'],
+    ['gem', 'Peça única: ninguém vai ter uma igual'],
+  ];
+  return baseEscuro(largura, altura, `
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 72px; text-align:center;">
+      <div class="rosto-escuro" style="width:132px;height:132px; margin-bottom:26px;"><img src="${rostoUri}" alt="Anasor Sobreira" style="width:${132 / 560 * 1195}px;height:${132 / 560 * 896}px;left:${-280 * (132 / 560)}px;top:${-290 * (132 / 560)}px;"></div>
+      <p class="eyebrow" style="margin-bottom:0;">Por que comprar com a</p>
+      <h1 class="titulo" style="font-size:60px; margin:8px 0 44px;">Anasor Sobreira</h1>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%; max-width:860px; margin-bottom:48px;">
+        ${itens.map(([icone, texto]) => `<div style="display:flex; align-items:center; gap:18px; text-align:left; background:rgba(243,236,227,0.06); border:1px solid rgba(201,122,74,0.3); border-radius:24px; padding:20px 22px;">
+          <span style="flex-shrink:0; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; background-image:linear-gradient(135deg, ${COBRE_CLARO}, ${COBRE});">${P.svgIcone(icone, 30, '#1A0F08')}</span>
+          <span style="font-family:'Jost', sans-serif; font-size:23px; line-height:1.3; color:${CREME};">${P.escaparHtml(texto)}</span>
+        </div>`).join('')}
+      </div>
+      <div class="botao-gummy"><span>Garanta a sua · Link na bio</span></div>
+    </div>`, '');
+}
+
+function slideChamadaEscura(largura, altura, rostoUri, titulo, sub, medalhaoUri) {
+  return baseEscuro(largura, altura, `
+    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:36px; padding:0 72px; text-align:center;">
+      <div class="rosto-escuro" style="width:150px;height:150px;"><img src="${rostoUri}" alt="Anasor Sobreira" style="width:${150 / 560 * 1195}px;height:${150 / 560 * 896}px;left:${-280 * (150 / 560)}px;top:${-290 * (150 / 560)}px;"></div>
+      <div>
+        <h1 class="titulo" style="font-size:68px; line-height:1.12; text-shadow:0 0 30px rgba(201,122,74,0.4);">${titulo}</h1>
+        <p style="margin-top:16px; font-size:30px; color:${COBRE_CLARO};">${P.escaparHtml(sub)}</p>
+      </div>
+      <div class="botao-gummy"><span>Link na bio</span></div>
+      <p style="font-family:'Jost', sans-serif; font-weight:500; font-size:28px; color:${COBRE_CLARO}; display:flex; align-items:center; gap:10px;">${P.svgCoracao(22, COBRE_CLARO)} @anasor.ceramica</p>
+    </div>`, '');
+}
+
 module.exports = {
   CREME, COBRE, COBRE_CLARO, BG_1, BG_2, COBRE_FUNDO,
   MONOGRAMA_ESCURO, GRAO_ESCURO, criarRng, bokehHtml,
   ICONES_ESCURO, iconeEscuro, cssBaseEscuro, baseEscuro, medalhaoLogoEscuro,
+  slideCapaEscura, slideFotoEscura, slideConfiancaEscura, slideChamadaEscura,
 };
