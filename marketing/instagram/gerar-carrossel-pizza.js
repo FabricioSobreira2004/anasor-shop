@@ -175,16 +175,31 @@ function slideChamadaPizza(v, logoUri, rostoUri) {
 // ============================================================
 // Stories (1080x1920) — área segura 250/300 pedida nesta rodada.
 // ============================================================
+// Zona fixa da logo nos stories, MESMA receita/coordenadas de
+// gerar-stories-dezembro.js (correção 2026-12-04, achado real: o selo
+// aqui ficava em cima do título "Hora da Pizza" porque
+// P.marcaDaguaHtml(...,true) embute position:absolute;right:72;bottom:72
+// e, aninhado dentro de ".bloco" — já position:absolute — ancorava no
+// CANTO DO BLOCO DE TEXTO, não no canto da tela). Canto superior
+// direito, fora de qualquer outro contêiner posicionado.
+const LOGO_TAM_STORY = 110;
+const LOGO_X_STORY = P.LARGURA - 64 - 28 - LOGO_TAM_STORY; // 878
+const LOGO_Y_STORY = STORY_TOPO + 28; // 278
+function badgeLogoStory(logoUri) {
+  return `<div style="position:absolute; left:${LOGO_X_STORY}px; top:${LOGO_Y_STORY}px; width:${LOGO_TAM_STORY}px; height:${LOGO_TAM_STORY}px; z-index:5; border-radius:50%; background:rgba(251,246,239,0.97); display:flex; align-items:center; justify-content:center; padding:15px; box-shadow:0 2px 0 rgba(255,255,255,0.5) inset, 0 8px 20px rgba(62,46,34,0.3);">
+    <img src="${logoUri}" alt="Anasor Sobreira" style="width:100%; height:100%; object-fit:contain;"></div>`;
+}
+
 function storyAbertura(v, fotoUri, logoUri) {
   return P.baseHtml(v, `
     <img class="foto" src="${fotoUri}" alt="" style="object-position:50% 55%;">
     <div class="véu"></div>
     <div class="bloco">
-      ${P.marcaDaguaHtml(logoUri, '', true)}
       <p class="eyebrow">Pratos de Pizza</p>
-      <h1>Hora da Pizza</h1>
+      <h1 id="titulo">Hora da Pizza</h1>
       <p class="sub">3 sabores, arraste pro lado ${P.svgCoracao(30, '#FFF')}</p>
-    </div>`, `
+    </div>
+    ${badgeLogoStory(logoUri)}`, `
     .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .véu { position: absolute; inset: 0; background: linear-gradient(to top, rgba(18,10,5,0.85) 0%, rgba(18,10,5,0.35) 45%, transparent 70%); }
     .bloco { position: absolute; left: 0; right: 0; bottom: ${STORY_BASE}px; padding: 0 64px; text-align: center; color: #FFF; }
@@ -203,7 +218,7 @@ function storyFatia(v, fotoUri, nome, logoUri) {
       </div>
       <div class="legenda">
         ${tipo ? `<p class="tipo">${P.escaparHtml(tipo)}</p>` : ''}
-        <h1>${P.escaparHtml(poetico)}</h1>
+        <h1 id="titulo">${P.escaparHtml(poetico)}</h1>
         <p class="tagline">Peça assinada, pintada à mão ${P.svgCoracao(30, v.destaque)}</p>
       </div>
     </main>`, `
@@ -226,7 +241,7 @@ function storyEncerramento(v, logoUri, rostoUri) {
   return P.baseHtml(v, `
     <main class="story-final">
       ${P.rostoAnasorHtml(rostoUri, 150, '')}
-      <h1>Monte sua mesa<br>de pizza</h1>
+      <h1 id="titulo">Monte sua mesa<br>de pizza</h1>
       <p class="sub">Arraste pra cima e veja o cardápio completo</p>
       <div class="chip-logo">${P.marcaDaguaHtml(logoUri, '', false)}</div>
     </main>`, `
@@ -365,4 +380,14 @@ async function main() {
   }
 }
 
-main().catch((erro) => { console.error(erro); process.exit(1); });
+// Exporta as 3 funções de story (reaproveitadas por
+// corrigir-stories-pizza.js, correção 2026-12-04, pra re-renderizar só
+// os 5 stories já publicados em STORIES\001-005 com a verificação
+// automática logo×texto — sem rodar o carrossel de feed inteiro de
+// novo); só roda main() quando chamado direto (mesma guarda de
+// gerar-posts.js/formatar-legenda.js).
+module.exports = { storyAbertura, storyFatia, storyEncerramento, IDS_PIZZA, slug };
+
+if (require.main === module) {
+  main().catch((erro) => { console.error(erro); process.exit(1); });
+}

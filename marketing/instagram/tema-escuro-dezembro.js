@@ -121,10 +121,14 @@ function slideCapaEscura(largura, altura, fotoUri, posicao, eyebrow, titulo, sub
     <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,8,5,0.93) 0%, rgba(12,8,5,0.55) 38%, rgba(12,8,5,0.05) 60%, transparent 74%);"></div>
     <div style="position:absolute; left:72px; right:72px; bottom:96px; text-align:center;">
       <p class="eyebrow">${P.escaparHtml(eyebrow)}</p>
-      <h1 class="titulo" style="font-size:80px; line-height:1.06; text-shadow:0 0 30px rgba(201,122,74,0.4);">${titulo}</h1>
+      <h1 id="titulo" class="titulo" style="font-size:80px; line-height:1.06; text-shadow:0 0 30px rgba(201,122,74,0.4);">${titulo}</h1>
       <p style="margin-top:18px; font-size:30px; color:${COBRE_CLARO};">${P.escaparHtml(sub)}</p>
     </div>
-    <div style="position:absolute; left:${largura - 72 - 108}px; top:${altura - 72 - 108}px; z-index:4;">${medalhaoLogoEscuro(medalhaoUri, 108)}</div>`, '');
+    <div style="position:absolute; left:${largura - 72 - 108}px; top:72px; z-index:4;">${medalhaoLogoEscuro(medalhaoUri, 108)}</div>`, '');
+  // Achado real (verificar-logo-texto.js, 2026-12-04): com o badge no
+  // canto INFERIOR direito (bottom:72), ele caía em cima do título/sub
+  // da faixa de texto — que ocupa a largura toda bem perto da base. Subiu
+  // pro canto SUPERIOR direito (sobre a foto aberta, sem texto ali).
 }
 
 function slideFotoEscura(largura, altura, fotoUri, posicao, legenda, medalhaoUri) {
@@ -165,7 +169,7 @@ function slideChamadaEscura(largura, altura, rostoUri, titulo, sub, medalhaoUri)
     <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:36px; padding:0 72px; text-align:center;">
       <div class="rosto-escuro" style="width:150px;height:150px;"><img src="${rostoUri}" alt="Anasor Sobreira" style="width:${150 / 560 * 1195}px;height:${150 / 560 * 896}px;left:${-280 * (150 / 560)}px;top:${-290 * (150 / 560)}px;"></div>
       <div>
-        <h1 class="titulo" style="font-size:68px; line-height:1.12; text-shadow:0 0 30px rgba(201,122,74,0.4);">${titulo}</h1>
+        <h1 id="titulo" class="titulo" style="font-size:68px; line-height:1.12; text-shadow:0 0 30px rgba(201,122,74,0.4);">${titulo}</h1>
         <p style="margin-top:16px; font-size:30px; color:${COBRE_CLARO};">${P.escaparHtml(sub)}</p>
       </div>
       <div class="botao-gummy"><span>Link na bio</span></div>

@@ -36,6 +36,7 @@ const P = require('./gerar-posts.js');
 const T = require('./tema-escuro-dezembro.js');
 const { removerFundoBranco } = require('./gerar-carrossel-historia.js');
 const { formatarLegenda } = require('./formatar-legenda.js');
+const { renderizarVerificado } = require('./verificar-logo-texto.js');
 
 const SAIDA_RAIZ = path.resolve(P.RAIZ, '..', 'site-mae', 'INSTAGRAM', 'POSTS');
 const CONTROLE = path.join(SAIDA_RAIZ, '_CONTROLE.txt');
@@ -165,9 +166,11 @@ async function gerarPostClaro(pagina, peca, produtos, v, logoUri, rostoUri) {
   const fotosUris = fotos.map((f) => P.dataUri(f));
 
   const slides = [];
+  const relatorio = [];
   const salvar = async (html, descricao, alt) => {
     const arquivo = `${slides.length + 1}.png`;
-    await P.renderizar(pagina, html, path.join(SAIDA, arquivo));
+    const medicao = await renderizarVerificado(pagina, html, path.join(SAIDA, arquivo), P.LARGURA, P.ALTURA);
+    relatorio.push({ arquivo: `${peca.numero}-${peca.slug}/${arquivo}`, ok: medicao.colisoes.length === 0 && medicao.desalinhados.length === 0, medicao });
     slides.push({ arquivo, descricao, alt });
   };
 
@@ -200,7 +203,7 @@ async function gerarPostClaro(pagina, peca, produtos, v, logoUri, rostoUri) {
     `${nome} — @anasor.ceramica, link na bio`
   );
 
-  return { SAIDA, slides };
+  return { SAIDA, slides, relatorio };
 }
 
 async function gerarPostEscuro(pagina, peca, produtos, medalhaoUri, rostoUri) {
@@ -213,9 +216,11 @@ async function gerarPostEscuro(pagina, peca, produtos, medalhaoUri, rostoUri) {
   const fotosUris = fotos.map((f) => P.dataUri(f));
 
   const slides = [];
+  const relatorio = [];
   const salvar = async (html, descricao, alt) => {
     const arquivo = `${slides.length + 1}.png`;
-    await P.renderizar(pagina, html, path.join(SAIDA, arquivo));
+    const medicao = await renderizarVerificado(pagina, html, path.join(SAIDA, arquivo), P.LARGURA, P.ALTURA);
+    relatorio.push({ arquivo: `${peca.numero}-${peca.slug}/${arquivo}`, ok: medicao.colisoes.length === 0 && medicao.desalinhados.length === 0, medicao });
     slides.push({ arquivo, descricao, alt });
   };
 
@@ -246,7 +251,7 @@ async function gerarPostEscuro(pagina, peca, produtos, medalhaoUri, rostoUri) {
     `${produto.nome} — @anasor.ceramica, link na bio`
   );
 
-  return { SAIDA, slides };
+  return { SAIDA, slides, relatorio };
 }
 
 async function main() {
@@ -265,10 +270,12 @@ async function main() {
     const medalhaoUri = await removerFundoBranco(pagina, assinaturaJpgUri);
 
     const linhasControle = [];
+    const relatorioCompleto = [];
     for (const peca of PECAS) {
       const resultado = peca.tema === 'escuro'
         ? await gerarPostEscuro(pagina, peca, produtos, medalhaoUri, rostoUri)
         : await gerarPostClaro(pagina, peca, produtos, v, logoUri, rostoUri);
+      relatorioCompleto.push(...resultado.relatorio);
 
       const corpoFormatado = formatarLegenda(peca.legenda);
       fs.writeFileSync(path.join(resultado.SAIDA, 'legenda.txt'), `${corpoFormatado}\n\n${peca.hashtags}`, 'utf8');
@@ -286,7 +293,22 @@ async function main() {
       console.log(`${peca.numero}-${peca.slug}: ${resultado.slides.length} slides (${peca.tema})`);
     }
 
-    fs.appendFileSync(CONTROLE, `\n--- Rodada dezembro/2026 (6 posts novos) ---\n${linhasControle.join('\n')}\n`, 'utf8');
+    // ---- Relatório de colisões (obrigatório, Parte 1 passo 3) ----
+    for (const r of relatorioCompleto) {
+      console.log(`${r.arquivo}: ${r.ok ? 'OK' : `FALHOU (colisões: ${r.medicao.colisoes.length}, desalinhados: ${r.medicao.desalinhados.length})`}`);
+    }
+    fs.writeFileSync(path.join(SAIDA_RAIZ, '_relatorio-colisoes-dezembro.json'), JSON.stringify(relatorioCompleto, null, 2), 'utf8');
+    const falhasPosts = relatorioCompleto.filter((r) => !r.ok);
+    if (falhasPosts.length) console.error(`\nATENÇÃO: ${falhasPosts.length} slide(s) de post com colisão/desalinhamento — ver _relatorio-colisoes-dezembro.json`);
+
+    // ---- Atualiza o _CONTROLE.txt (substitui a seção desta rodada, não
+    // acrescenta de novo — mesmo motivo de gerar-stories-dezembro.js). ----
+    const controleAtual = fs.existsSync(CONTROLE) ? fs.readFileSync(CONTROLE, 'utf8') : '';
+    const marcador = '--- Rodada dezembro/2026 (6 posts novos) ---';
+    const indiceMarcador = controleAtual.indexOf(marcador);
+    const controleBase = (indiceMarcador === -1 ? controleAtual : controleAtual.slice(0, indiceMarcador)).replace(/\n+$/, '\n');
+    fs.writeFileSync(CONTROLE, `${controleBase}\n${marcador}\n${linhasControle.join('\n')}\n`, 'utf8');
+
     console.log(`\nOK: ${PECAS.length} posts novos em ${SAIDA_RAIZ}`);
   } finally {
     await navegador.close();
