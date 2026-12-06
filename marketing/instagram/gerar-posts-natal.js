@@ -167,7 +167,7 @@ const RODAPE = `🚚 Frete grátis para todo o Brasil
 const POSTS = [
   {
     numero: '011', slug: 'natal-guia-de-presentes', tema: 'noite', titulo: 'Guia de presentes de Natal feitos à mão',
-    ids: [32, 44, 57, 42, 43, 9, 7],
+    ids: [32, 44, 57, 42, 43, 9],
     slides: [
       { tipo: 'capa', chip: 'Guia de presentes', foto: nova('anjos/5-embalagem/embalagem-3.jpg'), posicao: '50% 35%', titulo: 'Guia de presentes<br>de Natal feitos à mão', sub: 'Arraste e ache o presente de cada um' },
       { tipo: 'duo', chip: 'Pra quem ama café', itens: [
