@@ -268,7 +268,7 @@ const SEQUENCIAS = [
       { tipo: 'interacao', foto: nova('anjos/4-esmaltados/anjo-cone-3.jpg'), posicao: '50% 45%', sticker: 'QUIZ', pergunta: 'Pra quem você daria um Anjo de Luz?' },
       { tipo: 'chamada', titulo: 'Um anjo pra<br>iluminar o Natal' },
     ],
-    notas: ['040: colar sticker de QUIZ no 039 — "Pra quem você daria um Anjo de Luz?" (ex.: Madrinha · Mãe · Afilhado)', '040: colar sticker de LINK (bio)'],
+    notas: ['039: colar sticker de QUIZ — "Pra quem você daria um Anjo de Luz?" (ex.: Madrinha · Mãe · Afilhado)', '040: colar sticker de LINK (bio)'],
   },
   {
     tema: 'oliva', titulo: 'Luz de fada: casinhas para noites de dezembro', pecas: 'Kit 4 Casinhas de Fada Luminária (id 36)',
