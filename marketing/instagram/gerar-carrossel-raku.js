@@ -37,6 +37,9 @@ const path = require('path');
 const { chromium } = require('playwright');
 const P = require('./gerar-posts.js');
 const { formatarLegenda } = require('./formatar-legenda.js');
+// Etiqueta de chamada 3D compartilhada (nome + frase curta) — ver
+// tema-escuro-dezembro.js; substituiu a pílula + texto solto (2026-12-06).
+const T = require('./tema-escuro-dezembro.js');
 
 const SAIDA = path.resolve(P.RAIZ, '..', 'site-mae', 'instagram-posts', 'rodada-2026-12-01', '03-vasos-raku');
 const IDS_VASOS = [56, 57, 58];
@@ -180,15 +183,15 @@ function slideExplicacao(numero, icone, titulo, texto, medalhaoUri) {
     <div style="position:absolute; left:${P.LARGURA - P.MARGEM_SEGURA - 116}px; top:${P.ALTURA - P.MARGEM_SEGURA - 116}px; z-index:4;">${medalhaoLogo(medalhaoUri, 116)}</div>`, '');
 }
 
-// ---- Slides 5-7: 1 por vaso (foto grande + nome em caixa gummy) ----
-function slideVaso(fotoUri, nome, descricaoCurta, medalhaoUri) {
+// ---- Slides 5-7: 1 por vaso (foto grande + etiqueta de chamada 3D) ----
+// Antes: pílula com o nome + uma linha de descrição SOLTA embaixo (o
+// Fabrício pediu pra acabar com texto solto sob as fotos, 2026-12-06).
+// A descrição técnica de cada queima continua na legenda do post.
+function slideVaso(fotoUri, nome, frase, medalhaoUri) {
   return baseEscuro(`
-    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:36px; padding:0 ${P.MARGEM_SEGURA}px;">
-      <div class="cartao-foto" style="position:relative; width:740px; height:820px;"><img src="${fotoUri}" alt="" style="object-position:50% 38%;"></div>
-      <div class="legenda-gummy">${P.escaparHtml(nome)}</div>
-      <p style="font-family:'Jost', sans-serif; font-size:28px; color:${COBRE_CLARO}; text-align:center; max-width:760px; line-height:1.4;">${P.escaparHtml(descricaoCurta)}</p>
-    </div>
-    <div style="position:absolute; left:${P.LARGURA - P.MARGEM_SEGURA - 116}px; top:${P.ALTURA - P.MARGEM_SEGURA - 116}px; z-index:4;">${medalhaoLogo(medalhaoUri, 116)}</div>`, '');
+    <div class="cartao-foto" style="position:absolute; left:${P.MARGEM_SEGURA}px; top:${P.MARGEM_SEGURA}px; width:${P.LARGURA - 2 * P.MARGEM_SEGURA}px; height:${P.ALTURA - P.MARGEM_SEGURA - 210}px;"><img src="${fotoUri}" alt="" style="object-position:50% 38%;"></div>
+    <div style="position:absolute; left:0; right:0; top:${P.ALTURA - 210 - 44}px; display:flex; justify-content:center; z-index:3;">${T.etiquetaChamadaHtml(nome, frase)}</div>
+    <div style="position:absolute; left:${P.LARGURA - P.MARGEM_SEGURA - 116 - 24}px; top:${P.MARGEM_SEGURA + 24}px; z-index:4;">${medalhaoLogo(medalhaoUri, 116)}</div>`, T.cssEtiquetaChamada());
 }
 
 // ---- Slide 8: KIT dos 3 ----
@@ -300,10 +303,12 @@ async function main() {
       'explicação 3/3: a fumaça craquela o esmalte e cria o brilho metálico', 'Etapa 3 da queima Raku: a fumaça cria o craquelado e o brilho metálico'
     );
 
-    for (const vaso of vasos) {
+    for (const [i, vaso] of vasos.entries()) {
       const foto = P.dataUri(path.join(P.RAIZ, vaso.imagem));
+      // total = vasos + 1: o slide do kit vem depois, então nenhum vaso
+      // recebe o "Garanta a sua" (ele fica pra chamada final).
       await salvar(
-        slideVaso(foto, P.nomeCurto(vaso.nome), DESCRICOES[vaso.id], medalhaoUri),
+        slideVaso(foto, P.nomeCurto(vaso.nome), T.fraseEtiqueta(i, vasos.length + 1), medalhaoUri),
         `foto do ${vaso.nome}`,
         `${vaso.nome}, vaso de cerâmica queimado pela técnica Raku, peça única da Anasor Sobreira`
       );
@@ -326,6 +331,12 @@ async function main() {
     await pagina.setContent(htmlPreview, { waitUntil: 'networkidle' });
     await pagina.screenshot({ path: path.join(SAIDA, '_preview.png') });
 
+    // Cópia pra pasta fixa de postagem (mesmo motivo de gerar-carrossel-pizza.js).
+    const SAIDA_FIXA = path.resolve(P.RAIZ, '..', 'site-mae', 'INSTAGRAM', 'POSTS', '003-vasos-raku');
+    if (fs.existsSync(SAIDA_FIXA)) {
+      for (const sl of slides) fs.copyFileSync(path.join(SAIDA, sl.arquivo), path.join(SAIDA_FIXA, sl.arquivo));
+      for (const extra of ['legenda.txt', 'alt-text.txt', '_preview.png']) fs.copyFileSync(path.join(SAIDA, extra), path.join(SAIDA_FIXA, extra));
+    }
     console.log(`OK: ${slides.length} slides em ${SAIDA}`);
   } finally {
     await navegador.close();

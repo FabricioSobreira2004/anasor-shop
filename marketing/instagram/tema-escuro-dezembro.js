@@ -131,15 +131,89 @@ function slideCapaEscura(largura, altura, fotoUri, posicao, eyebrow, titulo, sub
   // pro canto SUPERIOR direito (sobre a foto aberta, sem texto ali).
 }
 
-function slideFotoEscura(largura, altura, fotoUri, posicao, legenda, medalhaoUri) {
+// ---- Capa escura PANORÂMICA (2026-12-06, post 007) ----
+// A capa padrão usa a 1ª foto (vertical) — no Kit Casinhas ela é a
+// versão "recortada pra 4:5" com padding cinza em cima, e o resultado
+// foi a foto "quebrada": faixa cinza lisa + emenda visível no meio.
+// Aqui a foto ORIGINAL horizontal (1600x900) sangra até as bordas,
+// ampliada pelo enquadramento pedido (enq.escala/x/y, em px da tela) pra
+// casinhas ficarem grandes; o topo (só parede) escurece num degradê
+// quente — vira "anoitecer", casa com o título — e a base funde no fundo
+// escuro com outro degradê longo, onde mora o texto. Sem emenda nenhuma:
+// a foto é uma camada só, os degradês são sobrepostos. A própria foto
+// também leva mask-image esfumando o terço de baixo: só o degradê por
+// cima não bastou (1ª tentativa deixou uma linha reta onde a foto
+// terminava). Sem id="titulo": o encolhe-título reduzia o título de 88px
+// pra ~44px aqui (o bloco não tem altura fixa e ele lia como "estourou").
+function slideCapaEscuraPanoramica(largura, altura, fotoUri, enq, eyebrow, titulo, sub, medalhaoUri) {
   return baseEscuro(largura, altura, `
-    <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:40px; padding:90px 72px;">
-      <div class="cartao-foto" style="position:relative; width:100%; max-width:860px; flex:1 1 auto; min-height:0;">
-        <img src="${fotoUri}" alt="" style="object-position:${posicao};">
-      </div>
-      <p style="font-family:'Fraunces', serif; font-style:italic; font-size:36px; color:${CREME}; text-align:center; max-width:800px;">${P.escaparHtml(legenda)}</p>
+    <img src="${fotoUri}" alt="" style="position:absolute; left:${enq.x}px; top:${enq.y}px; width:${enq.largura}px; height:auto; z-index:1;
+      -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 62%, transparent 97%); mask-image:linear-gradient(to bottom, #000 0%, #000 62%, transparent 97%);">
+    <div style="position:absolute; inset:0; z-index:2; background:
+      linear-gradient(to bottom, rgba(18,12,7,0.86) 0%, rgba(18,12,7,0.45) 20%, rgba(18,12,7,0) 36%),
+      linear-gradient(to top, ${BG_1} 0%, ${BG_1} 22%, rgba(23,20,15,0.85) 30%, rgba(23,20,15,0) 46%),
+      radial-gradient(ellipse at 50% 55%, rgba(227,165,114,0.10) 0%, transparent 60%);"></div>
+    <div style="position:absolute; inset:0; z-index:2; background:linear-gradient(90deg, rgba(18,12,7,0.35), transparent 14%, transparent 86%, rgba(18,12,7,0.35));"></div>
+    <div style="position:absolute; left:72px; right:72px; bottom:84px; text-align:center; z-index:3;">
+      <p class="eyebrow">${P.escaparHtml(eyebrow)}</p>
+      <h1 class="titulo" style="font-size:88px; line-height:1.05; text-shadow:0 0 34px rgba(227,165,114,0.45);">${titulo}</h1>
+      <p class="sub" style="margin-top:18px; font-size:30px; color:${COBRE_CLARO};">${P.escaparHtml(sub)}</p>
     </div>
-    <div style="position:absolute; left:${largura - 72 - 108}px; top:${altura - 72 - 108}px; z-index:4;">${medalhaoLogoEscuro(medalhaoUri, 108)}</div>`, '');
+    <div style="position:absolute; left:${largura - 72 - 116}px; top:72px; z-index:4;">${medalhaoLogoEscuro(medalhaoUri, 116)}</div>`, '');
+}
+
+// ---- Etiqueta de chamada 3D (2026-12-06, pedido do Fabrício) ----
+// Substitui o texto SOLTO que ficava embaixo das fotos ("Orgânicas",
+// "Outro ângulo", "Fantasia para"...): extrairDestaques() às vezes
+// cortava a frase no meio, e mesmo quando acertava, uma linha itálica
+// flutuando no escuro parecia sobra. Agora é um BLOCO: fundo marrom
+// translúcido com relevo, fio dourado fino, sombra em camadas — nome da
+// peça + frase curta de ação. Exportada pra reaproveitar no Raku e nos
+// slides de Natal (mesmo componente, nunca cópia).
+const DOURADO_FIO = '#D9B26F';
+const ICONES_ETIQUETA = {
+  'Peça única, feita à mão': '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  'Arraste para ver mais': '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  'Garanta a sua · link na bio': '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+};
+function cssEtiquetaChamada() {
+  return `
+    .etiqueta-chamada { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 10px;
+      min-width: 560px; max-width: 880px; padding: 26px 56px 24px; border-radius: 34px; text-align: center;
+      background: linear-gradient(180deg, rgba(64,40,24,0.97) 0%, rgba(34,22,14,0.98) 100%);
+      border: 1.5px solid ${DOURADO_FIO};
+      box-shadow: inset 0 1.5px 0 rgba(255,236,200,0.28), inset 0 -6px 12px rgba(0,0,0,0.35),
+        0 0 0 5px rgba(23,20,15,0.55), 0 8px 0 #2A190E, 0 22px 40px rgba(0,0,0,0.55); }
+    .etiqueta-chamada::before { content: ''; position: absolute; left: 50%; top: -8px; width: 90px; height: 14px; transform: translateX(-50%);
+      border-radius: 999px; background: linear-gradient(90deg, #8A6A36, ${DOURADO_FIO}, #F4DDA6, ${DOURADO_FIO}, #8A6A36); box-shadow: 0 3px 6px rgba(0,0,0,0.45); }
+    .etiqueta-chamada .titulo { font-size: 48px; line-height: 1.1; color: ${CREME}; }
+    .etiqueta-chamada .sub { display: inline-flex; align-items: center; gap: 12px; font-family: 'Jost', sans-serif; font-weight: 600;
+      font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; color: ${DOURADO_FIO}; }
+  `;
+}
+function etiquetaChamadaHtml(nome, frase) {
+  const icone = ICONES_ETIQUETA[frase];
+  const svg = icone ? `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${DOURADO_FIO}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icone}</svg>` : '';
+  return `<div class="etiqueta-chamada"><h2 class="titulo">${P.escaparHtml(nome)}</h2><p class="sub">${svg}<span>${P.escaparHtml(frase)}</span></p></div>`;
+}
+// Frase por posição: a última foto do carrossel empurra pra compra, as
+// outras alternam "peça única" (valor) e "arraste" (navegação).
+function fraseEtiqueta(indice, total) {
+  if (indice === total - 1) return 'Garanta a sua · link na bio';
+  return indice % 2 === 0 ? 'Peça única, feita à mão' : 'Arraste para ver mais';
+}
+
+function slideFotoEscura(largura, altura, fotoUri, posicao, nome, frase, medalhaoUri) {
+  // Foto maior (top 72 → 1060) e a etiqueta "montada" sobre a borda de
+  // baixo do cartão — o bloco encosta na foto em vez de boiar sozinho.
+  // O medalhão da marca sobe pro canto de cima da foto: embaixo agora
+  // mora a etiqueta (e o verificador logo×texto pega se encostar).
+  return baseEscuro(largura, altura, `
+    <div class="cartao-foto" style="left:72px; top:72px; width:${largura - 144}px; height:${altura - 72 - 210}px;">
+      <img src="${fotoUri}" alt="" style="object-position:${posicao};">
+    </div>
+    <div style="position:absolute; left:0; right:0; top:${altura - 210 - 44}px; display:flex; justify-content:center; z-index:3;">${etiquetaChamadaHtml(nome, frase)}</div>
+    <div style="position:absolute; left:${largura - 72 - 108 - 24}px; top:${72 + 24}px; z-index:4;">${medalhaoLogoEscuro(medalhaoUri, 108)}</div>`, cssEtiquetaChamada());
 }
 
 function slideConfiancaEscura(largura, altura, medalhaoUri, rostoUri) {
@@ -182,4 +256,5 @@ module.exports = {
   MONOGRAMA_ESCURO, GRAO_ESCURO, criarRng, bokehHtml,
   ICONES_ESCURO, iconeEscuro, cssBaseEscuro, baseEscuro, medalhaoLogoEscuro,
   slideCapaEscura, slideFotoEscura, slideConfiancaEscura, slideChamadaEscura,
+  slideCapaEscuraPanoramica, DOURADO_FIO, cssEtiquetaChamada, etiquetaChamadaHtml, fraseEtiqueta,
 };

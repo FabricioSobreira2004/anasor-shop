@@ -37,6 +37,10 @@ const { formatarLegenda } = require('./formatar-legenda.js');
 
 const SAIDA = path.resolve(P.RAIZ, '..', 'site-mae', 'instagram-posts', 'rodada-2026-12-01', '01-pizza');
 const SAIDA_STORIES = path.join(SAIDA, 'stories');
+// Pasta fixa de postagem (organização 2026-12-04): depois de gerar na
+// pasta da rodada, os slides de feed são copiados pra cá, sobrescrevendo
+// — assim a correção feita no gerador chega direto onde o Fabrício posta.
+const SAIDA_FIXA = path.resolve(P.RAIZ, '..', 'site-mae', 'INSTAGRAM', 'POSTS', '001-pizza');
 
 // Área segura do Story PEDIDA explicitamente nesta rodada: 250px topo /
 // 300px base (onde o Instagram desenha nome do perfil/sticker de link).
@@ -56,48 +60,67 @@ function slug(nome) {
 }
 
 // ============================================================
-// Slide 1 — CAPA: foto cheia da fatia "Eu Amo Pizza" (a de leitura mais
-// imediata: o coração + a frase já dizem "pizza" antes de qualquer
-// título) + faixa inferior com o nome do carrossel e 2 medalhões
-// circulares das outras 2 fatias, prévia do "cardápio" que vem a
-// seguir — mesma ideia da faixa de confiança de P.slideCapa, só que no
-// lugar do selo da peça entram os 2 sabores que faltam.
+// Slide 1 — CAPA (refeita em 2026-12-06, pedido do Fabrício): na versão
+// anterior a foto era "cheia" e a faixa creme de baixo cobria o prato —
+// só a ponta do "Eu ❤ Pizza" aparecia. Agora o prato é o protagonista:
+// a foto vai num CARTÃO grande (quase quadrado) com o recorte calculado
+// pra pegar o prato inteiro (na foto 900x1600 ele ocupa y≈760-1500, então
+// o cartão mostra a faixa y≈660-1560 da origem), e o texto fica ABAIXO do
+// cartão, nunca por cima. As 2 outras fatias continuam, mas como
+// medalhões flutuando nos cantos de baixo do cartão — lá a foto só tem a
+// mesa/base azul, então nada do prato é coberto.
 function slideCapaPizza(v, fotoHeroUri, outras, logoUri) {
+  const nomeSemPrato = (nome) => nome.replace(/^Prato\s+/i, '');
   return P.baseHtml(v, `
-    <img class="foto" src="${fotoHeroUri}" alt="" style="object-position:50% 58%;">
+    <div class="cartao-hero"><img class="hero-fundo" src="${fotoHeroUri}" alt=""><img class="hero-nitida" src="${fotoHeroUri}" alt=""></div>
     <div class="tag-capa">${P.svgIcone('sparkles', 26, '#FFF')}<span>Pratos de Pizza</span></div>
-    <div class="faixa">
-      ${P.marcaDaguaHtml(logoUri, 'marca-dagua--capa', true)}
+    ${P.marcaDaguaHtml(logoUri, 'marca-dagua--hero', true)}
+    ${outras.map((o, i) => `<div class="mini-flutuante mini-flutuante--${i === 0 ? 'esq' : 'dir'}">
+      <div class="mini-circulo"><img src="${o.uri}" alt=""></div>
+      <span class="mini-nome">${P.escaparHtml(nomeSemPrato(o.nome))}</span>
+    </div>`).join('')}
+    <div class="texto-capa">
       <p class="eyebrow">Peças assinadas, uma fatia de cada vez</p>
-      <h1 id="titulo">Hora da Pizza</h1>
-      <div class="mini-row">
-        ${outras.map((o) => `<div class="mini-item">
-          <div class="mini-circulo"><img src="${o.uri}" alt=""></div>
-          <span>${P.escaparHtml(o.nome)}</span>
-        </div>`).join('')}
-      </div>
+      <h1>Hora da Pizza</h1>
     </div>`, `
-    .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cartao-hero {
+      position: absolute; left: 60px; top: 56px; width: 960px; height: 1000px; border-radius: 44px; overflow: hidden;
+      /* moldura em camadas: aro creme + fio terracota + sombra longa —
+         o cartão "descola" do fundo como uma foto impressa sobre a mesa */
+      box-shadow: 0 0 0 10px ${v.fundo}, 0 0 0 12px ${v.destaque}, 0 30px 60px rgba(62,46,34,0.28), 0 6px 14px rgba(62,46,34,0.18);
+    }
+    /* Duas camadas da MESMA foto: a nítida encolhida pra 90% da largura
+       (o prato toca as bordas laterais da foto original — sem isso a
+       ponta direita sairia cortada) e, atrás, a mesma foto desfocada
+       cobrindo o cartão inteiro. A nítida tem as bordas laterais
+       esfumadas (mask-image), então a transição pro desfoque não tem
+       emenda — erro exato que o Fabrício apontou no post 007. */
+    .cartao-hero img { position: absolute; display: block; }
+    .hero-fundo { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; object-position: 50% 94%; filter: blur(22px) saturate(1.05); }
+    .hero-nitida { left: 5%; top: 0; width: 90%; height: 100%; object-fit: cover; object-position: 50% 93%;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+              mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); }
     .tag-capa {
-      position: absolute; top: ${P.MARGEM_SEGURA}px; left: ${P.MARGEM_SEGURA}px; z-index: 2;
+      position: absolute; top: ${P.MARGEM_SEGURA + 8}px; left: ${P.MARGEM_SEGURA + 16}px; z-index: 3;
       display: inline-flex; align-items: center; gap: 14px;
       font-family: 'Jost', sans-serif; font-weight: 600; font-size: 28px; color: #FFF;
       padding: 20px 36px; border-radius: 999px; background: ${v.destaque};
       box-shadow: inset 2px 2px 3px rgba(255,255,255,0.35), inset -2px -3px 5px rgba(62,46,34,0.3), 0 4px 0 ${v.destaqueEscuro}, 0 12px 22px rgba(62,46,34,0.3);
     }
-    .faixa {
-      position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 72px 56px; text-align: center;
-      background-color: rgba(251, 246, 239, 0.96); background-image: ${v.monograma}, ${v.grao}; background-size: 220px, 140px;
-      border-top: 2px solid ${v.destaque};
-    }
-    .marca-dagua--capa { top: -182px; bottom: auto; right: ${P.MARGEM_SEGURA - 32}px; }
-    .eyebrow { font-family: 'Jost', sans-serif; font-weight: 500; font-size: 26px; letter-spacing: 0.04em; color: ${v.destaque}; margin-bottom: 8px; }
-    h1 { font-family: 'Fraunces', serif; font-weight: 600; font-style: italic; font-size: 82px; line-height: 1.05; margin-bottom: 26px; }
-    .mini-row { display: flex; justify-content: center; gap: 48px; }
-    .mini-item { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 220px; }
-    .mini-circulo { width: 120px; height: 120px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 5px ${v.fundo}, 0 0 0 7px ${v.destaque}, 0 10px 20px rgba(62,46,34,0.25); }
+    .marca-dagua--hero { top: ${P.MARGEM_SEGURA + 8}px; bottom: auto; right: ${P.MARGEM_SEGURA + 16}px; width: 150px; height: 150px; padding: 18px; }
+    .mini-flutuante { position: absolute; top: 760px; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 230px; }
+    .mini-flutuante--esq { left: 70px; }
+    .mini-flutuante--dir { left: ${1080 - 70 - 230}px; }
+    .mini-circulo { width: 168px; height: 168px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 7px ${v.fundo}, 0 0 0 9px ${v.destaque}, 0 16px 30px rgba(62,46,34,0.35); }
     .mini-circulo img { width: 100%; height: 100%; object-fit: cover; }
-    .mini-item span { font-family: 'Jost', sans-serif; font-weight: 500; font-size: 22px; color: ${v.texto}; line-height: 1.25; }`);
+    .mini-nome {
+      font-family: 'Jost', sans-serif; font-weight: 600; font-size: 22px; color: ${v.texto}; text-align: center; line-height: 1.2;
+      background: rgba(251,246,239,0.97); padding: 10px 20px; border-radius: 999px; border: 1.5px solid ${P.DOURADO};
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.8), 0 4px 0 rgba(62,46,34,0.12), 0 10px 18px rgba(62,46,34,0.22);
+    }
+    .texto-capa { position: absolute; left: 72px; right: 72px; top: 1092px; text-align: center; }
+    .eyebrow { font-family: 'Jost', sans-serif; font-weight: 500; font-size: 28px; letter-spacing: 0.04em; color: ${v.destaque}; margin-bottom: 6px; }
+    h1 { font-family: 'Fraunces', serif; font-weight: 600; font-style: italic; font-size: 104px; line-height: 1.05; color: ${v.texto}; }`);
 }
 
 // Slide 2 — "CARDÁPIO": lista das 3 fatias, estilo menu — miniatura
@@ -355,6 +378,15 @@ async function main() {
     await pagina.setViewportSize({ width: ESCALA * slides.length, height: alturaPreview });
     await pagina.setContent(htmlPreview, { waitUntil: 'networkidle' });
     await pagina.screenshot({ path: path.join(SAIDA, '_preview.png') });
+
+    // ---- Cópia pra pasta fixa INSTAGRAM\POSTS-pizza ----
+    if (fs.existsSync(SAIDA_FIXA)) {
+      for (const s of slides) fs.copyFileSync(path.join(SAIDA, s.arquivo), path.join(SAIDA_FIXA, s.arquivo));
+      for (const extra of ['legenda.txt', 'alt-text.txt', '_preview.png']) fs.copyFileSync(path.join(SAIDA, extra), path.join(SAIDA_FIXA, extra));
+    }
+    // Stories da pizza já foram publicados (STORIES-005): só regera
+    // quando pedido explicitamente (SO_FEED=1 pula essa parte).
+    if (process.env.SO_FEED === '1') { console.log(`OK (só feed): ${slides.length} slides`); return; }
 
     // ---- Stories ----
     const storySlides = [];

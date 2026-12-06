@@ -81,6 +81,12 @@ Fica bem pendurado na parede, apoiado num aparador ou compondo a mesa posta — 
     hashtags: '#pratodecorativo #ceramicaartesanal #pintadoamao #floresderosa #decoracaodeparede #artesanatobrasileiro #pecaunica #presentecriativo #mesaposta #feitoamao',
   },
   {
+    // 007: capa refeita (2026-12-06) — a 1ª foto do produto tem padding
+    // cinza (recorte 4:5 do site) e a capa ficava "quebrada". Usa a
+    // extra nº3 (índice 2, original 1600x900, as 4 casinhas lado a lado)
+    // ampliada; a foto 0 (com padding) sai da sequência de slides.
+    fotoCapa: 2, pularFotos: [0],
+    capaPanoramica: { largura: 1700, x: -150, y: -30 },
     numero: '007', tema: 'escuro', id: 36, slug: 'kit-casinhas-de-fada-luminaria', titulo: 'Kit Casinhas de Fada Luminária',
     eyebrow: 'Conjuntos Artesanais', tituloCapa: 'Luz de fada,<br>depois que anoitece', subCapa: '4 casinhas, 4 telhados diferentes',
     tituloChamada: 'Leve um pouco<br>de encantamento', subChamada: 'Casinhas de Fada Luminária · peça única',
@@ -224,19 +230,29 @@ async function gerarPostEscuro(pagina, peca, produtos, medalhaoUri, rostoUri) {
     slides.push({ arquivo, descricao, alt });
   };
 
+  // capaPanoramica (opcional): usa uma foto horizontal sangrando até a
+  // borda em vez da 1ª foto vertical (ver slideCapaEscuraPanoramica).
+  const fotoCapaUri = fotosUris[peca.fotoCapa ?? 0];
   await salvar(
-    T.slideCapaEscura(P.LARGURA, P.ALTURA, fotosUris[0], '50% 42%', peca.eyebrow, peca.tituloCapa, peca.subCapa, medalhaoUri),
+    peca.capaPanoramica
+      ? T.slideCapaEscuraPanoramica(P.LARGURA, P.ALTURA, fotoCapaUri, peca.capaPanoramica, peca.eyebrow, peca.tituloCapa, peca.subCapa, medalhaoUri)
+      : T.slideCapaEscura(P.LARGURA, P.ALTURA, fotoCapaUri, '50% 42%', peca.eyebrow, peca.tituloCapa, peca.subCapa, medalhaoUri),
     'capa com a foto principal, tema escuro "fumaça e cobre"',
     `${produto.nome}, peça de cerâmica artesanal da Anasor Sobreira`
   );
 
-  const destaques = P.extrairDestaques(produto.descricao || '');
-  for (const [i, foto] of fotosUris.slice(1).entries()) {
-    const legendaFoto = destaques[i] || P.LEGENDAS_FOTO_RESERVA[i % P.LEGENDAS_FOTO_RESERVA.length];
+  // Etiqueta de chamada (nome + frase curta) no lugar da legenda solta
+  // tirada de extrairDestaques() — ver cssEtiquetaChamada() em
+  // tema-escuro-dezembro.js. fotoCapa (opcional) = índice da foto que
+  // virou capa; ela sai da sequência de fotos pra não repetir.
+  const nomeEtiqueta = P.nomeCurto(produto.nome);
+  const fotosSlides = fotosUris.map((u, i) => ({ u, i })).filter(({ i }) => i !== (peca.fotoCapa ?? 0) && !(peca.pularFotos || []).includes(i));
+  for (const [k, { u: foto, i }] of fotosSlides.entries()) {
+    const frase = T.fraseEtiqueta(k, fotosSlides.length);
     await salvar(
-      T.slideFotoEscura(P.LARGURA, P.ALTURA, foto, '50% 42%', legendaFoto, medalhaoUri),
-      `foto extra (${path.basename(fotos[i + 1])}) — legenda "${legendaFoto}"`,
-      `${legendaFoto}: ${produto.nome}, peça de cerâmica artesanal`
+      T.slideFotoEscura(P.LARGURA, P.ALTURA, foto, '50% 42%', nomeEtiqueta, frase, medalhaoUri),
+      `foto extra (${path.basename(fotos[i])}) — etiqueta "${nomeEtiqueta} / ${frase}"`,
+      `${produto.nome}, peça de cerâmica artesanal — ${frase.replace(' · link na bio', '')}`
     );
   }
 
@@ -271,11 +287,23 @@ async function main() {
 
     const linhasControle = [];
     const relatorioCompleto = [];
+    // SO=005,007 regera só esses números (ajuste pontual sem mexer nos
+    // outros); a linha do _CONTROLE.txt de cada post continua saindo de
+    // PECAS inteiro pra seção não perder os que não foram regerados.
+    const so = (process.env.SO || '').split(',').filter(Boolean);
     for (const peca of PECAS) {
+      if (so.length && !so.includes(peca.numero)) { linhasControle.push(`${peca.numero}-${peca.slug} — ${peca.titulo} (id ${peca.id}) — ${peca.tema} — A POSTAR`); continue; }
       const resultado = peca.tema === 'escuro'
         ? await gerarPostEscuro(pagina, peca, produtos, medalhaoUri, rostoUri)
         : await gerarPostClaro(pagina, peca, produtos, v, logoUri, rostoUri);
       relatorioCompleto.push(...resultado.relatorio);
+      // Se o post encolheu (ex.: 007 perdeu a foto com padding), apaga os
+      // N.png antigos que sobrariam depois do último slide novo — senão o
+      // Fabrício postaria um slide velho junto.
+      for (const arq of fs.readdirSync(resultado.SAIDA)) {
+        const m = arq.match(/^(\d+)\.png$/);
+        if (m && Number(m[1]) > resultado.slides.length) fs.unlinkSync(path.join(resultado.SAIDA, arq));
+      }
 
       const corpoFormatado = formatarLegenda(peca.legenda);
       fs.writeFileSync(path.join(resultado.SAIDA, 'legenda.txt'), `${corpoFormatado}\n\n${peca.hashtags}`, 'utf8');

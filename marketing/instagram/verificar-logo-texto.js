@@ -111,8 +111,24 @@ async function renderizarVerificado(pagina, html, arquivo, largura, altura) {
   await pagina.setContent(html, { waitUntil: 'networkidle' });
   await encolherTitulo(pagina);
   const medicao = await medirPagina(pagina);
-  await pagina.screenshot({ path: arquivo, clip: { x: 0, y: 0, width: largura, height: altura } });
+  const png = await pagina.screenshot({ clip: { x: 0, y: 0, width: largura, height: altura } });
+  await gravarComRetentativa(arquivo, png);
   return medicao;
 }
 
-module.exports = { medirPagina, renderizarVerificado, SELETOR_LOGO, SELETOR_TEXTO };
+// E:\projetos\site-mae sincroniza com o Google Drive: o cliente do Drive
+// às vezes segura o PNG antigo aberto por um instante (achado real
+// 2026-12-06: "UNKNOWN: unknown error, open ....png", errno -4094) e a
+// gravação direta pelo Playwright derrubava o lote inteiro. Agora o
+// screenshot vem em memória e a gravação tenta de novo algumas vezes.
+async function gravarComRetentativa(arquivo, conteudo, tentativas = 8) {
+  const fs = require('fs');
+  for (let i = 1; ; i += 1) {
+    try { fs.writeFileSync(arquivo, conteudo); return; } catch (erro) {
+      if (i >= tentativas) throw erro;
+      await new Promise((r) => setTimeout(r, 400 * i));
+    }
+  }
+}
+
+module.exports = { medirPagina, renderizarVerificado, gravarComRetentativa, SELETOR_LOGO, SELETOR_TEXTO };
