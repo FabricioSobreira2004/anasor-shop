@@ -382,7 +382,11 @@ function cantoBaixo(x, y, rng, espelhar = false, escala = 1) {
 // ---------------------------------------------------------------
 // QUADRO COMPLETO (moldura + foto + enfeites), posicionado em px.
 //   q = { x, y, w, h, fotoUri, posicao, tema, semente, escala, borda,
-//         semCanto, cantoEsquerdo, semLaco }
+//         semCanto, cantoEsquerdo, semLaco, zoom }
+// `zoom` (opcional, leva de posts 18/12–01/01): as fotos do catálogo
+// são 9:16 com a peça pequena no meio do cenário; ampliar a partir do
+// ponto de `posicao` deixa a peça protagonista sem esticar nem deformar
+// (escala uniforme). Sem `zoom`, o HTML sai igual ao de antes.
 // ---------------------------------------------------------------
 function cssQuadro() {
   return `
@@ -423,7 +427,7 @@ function quadroHtml(q, largura, altura) {
   const html = `
     <div class="qn-moldura qn-moldura--${tema.moldura}" style="left:${q.x}px; top:${q.y}px; width:${q.w}px; height:${q.h}px;"></div>
     <div class="qn-filete" style="left:${q.x + borda - filete}px; top:${q.y + borda - filete}px; width:${q.w - 2 * (borda - filete)}px; height:${q.h - 2 * (borda - filete)}px;"></div>
-    <div class="qn-foto" style="left:${q.x + borda}px; top:${q.y + borda}px; width:${q.w - 2 * borda}px; height:${q.h - 2 * borda}px;"><img src="${q.fotoUri}" alt="" style="object-position:${q.posicao || '50% 50%'};"></div>
+    <div class="qn-foto foto-peca" style="left:${q.x + borda}px; top:${q.y + borda}px; width:${q.w - 2 * borda}px; height:${q.h - 2 * borda}px;"><img src="${q.fotoUri}" alt="" style="object-position:${q.posicao || '50% 50%'};${q.zoom ? ` transform:scale(${q.zoom}); transform-origin:${q.posicao || '50% 50%'};` : ''}"></div>
     <svg class="qn-enfeites" width="${largura}" height="${altura}" viewBox="0 0 ${largura} ${altura}">${defsGlobais()}${guir.svg}${canto}</svg>`;
   return { html, lampadas: guir.lampadas };
 }

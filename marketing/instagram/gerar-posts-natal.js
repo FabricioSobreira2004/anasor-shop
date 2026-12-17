@@ -373,7 +373,11 @@ ${RODAPE}
     numero: '018', slug: 'natal-por-tras-de-cada-presente', tema: 'creme', titulo: 'Por trás de cada presente',
     ids: [53, 54, 55],
     slides: [
-      { tipo: 'capa', chip: 'Bastidores do ateliê', foto: nova('anjos/1-barro/estante-anjos-crus-3.jpg'), posicao: '50% 40%', titulo: 'Por trás de<br>cada presente', sub: 'Do barro à caixinha de presente' },
+      // Capa trocada em 2026-12-17 (pedido do Fabrício): a foto antiga
+      // (estante-anjos-crus-3.jpg) mostrava a Anasor de avental segurando
+      // um anjo — ela é tímida e nenhuma foto real dela vai pro feed. Agora
+      // é só peça: os Anjos de Luz acesos.
+      { tipo: 'capa', chip: 'Bastidores do ateliê', foto: cat('anjo-de-luz-medio.webp'), posicao: '50% 55%', titulo: 'Por trás de<br>cada presente', sub: 'Do barro à caixinha de presente' },
       { tipo: 'etapa', numero: 1, foto: nova('anjos/3-biscoito/anjos-biscoito-mesa-2.jpg'), posicao: '50% 50%', titulo: 'Modelado à mão', texto: 'Cada peça começa como um pedacinho de barro, moldado sem pressa.' },
       { tipo: 'etapa', numero: 2, foto: nova('anjos/3-biscoito/forno-biscoito-vista-cima-1.jpg'), posicao: '50% 50%', titulo: 'Vai ao forno', texto: 'A primeira queima transforma o barro em cerâmica de verdade.' },
       { tipo: 'etapa', numero: 3, foto: nova('anjos/4-esmaltados/tres-modelos-1.jpg'), posicao: '50% 45%', titulo: 'Esmaltado e queimado de novo', texto: 'O esmalte e a segunda queima dão o acabamento final.' },
@@ -477,7 +481,10 @@ async function main() {
   }
 }
 
-module.exports = { POSTS, SLIDES, pagina };
+// gerarPost exportado (2026-12-17): o gerar-posts-fim-de-ano.js refaz o
+// 018 no mesmo lote, sem rodar o main() daqui — que reescreveria a seção
+// NATAL do _CONTROLE.txt e apagaria os status de agendamento.
+module.exports = { POSTS, SLIDES, pagina, gerarPost };
 
 if (require.main === module) {
   main().catch((erro) => { console.error(erro); process.exit(1); });
