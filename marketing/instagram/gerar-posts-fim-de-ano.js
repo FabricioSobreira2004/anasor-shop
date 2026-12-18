@@ -667,16 +667,19 @@ ${RODAPE}
     titulo: 'Cuidados com sua peça de cerâmica (post salvável)', ids: [17],
     slides: [
       { tipo: 'capa', layout: 'topo', foto: cat('kit-jogo-de-cha-bule-leiteira-xicaras-petala.jpg'), titulo: 'Como cuidar da<br>sua cerâmica' },
+      // Informação da própria Anasor (18/12): TODA peça pode ir na lava-louças,
+      // inclusive prato e vaso decorativo, e todo vaso recebe água direto.
+      // Micro-ondas ela não comentou: por isso não aparece (nem sim, nem não).
       { tipo: 'dicas', chip: 'No dia a dia', titulo: 'Na hora de lavar', sub: 'Salve pra consultar depois', itens: [
-        { icone: 'hand', titulo: 'Lave à mão', texto: 'Esponja macia e detergente neutro. Nada de palha de aço.' },
+        { icone: 'droplet', titulo: 'Lava-louças? Pode!', texto: 'As peças do ateliê vão na máquina, sem problema.' },
+        { icone: 'hand', titulo: 'Ou na pia', texto: 'Lave normalmente, com detergente comum.' },
         { icone: 'thermometer', titulo: 'Sem choque térmico', texto: 'Não leve da geladeira direto pro calor, nem o contrário.' },
-        { icone: 'sun', titulo: 'Seque bem', texto: 'Pano macio e deixe secar antes de guardar.' },
-        { icone: 'message', titulo: 'Micro-ondas?', texto: 'Cada peça é uma. Na dúvida, pergunte no direct antes.' },
+        { icone: 'sun', titulo: 'Seque bem', texto: 'Deixe secar por completo antes de guardar.' },
       ] },
       { tipo: 'dicas', chip: 'Peças decorativas', titulo: 'Pratos e vasos de enfeite', itens: [
-        { icone: 'leaf', titulo: 'Pano levemente úmido', texto: 'Pratos pintados e vasos: tire o pó sem esfregar.' },
+        { icone: 'droplet', titulo: 'Pode lavar também', texto: 'Todas as peças podem ser lavadas, até pratos e vasos decorativos.' },
         { icone: 'image', titulo: 'Na parede', texto: 'Use suporte próprio pra prato, bem firme.' },
-        { icone: 'flower', titulo: 'Flores no vaso', texto: 'Em vaso sem esmalte por dentro, use um copo de vidro.' },
+        { icone: 'flower', titulo: 'Flores no vaso', texto: 'Todos os vasos recebem flores, com água direto neles.' },
         { icone: 'ban', titulo: 'Longe das quinas', texto: 'Evite beiradas de mesa e lugares de passagem.' },
       ] },
       { tipo: 'dicas', chip: 'Na hora de guardar', titulo: 'Guardar sem lascar', itens: [
@@ -693,15 +696,15 @@ _Salve este post pra consultar depois._
 Ganhou (ou deu) uma peça do ateliê de Natal? Com cuidado, ela acompanha você por muitos anos:
 
 **Na hora de lavar**
-🤲 À mão, com esponja macia e detergente neutro — nada de palha de aço
+🍽️ Pode ir na lava-louças
+🧼 Ou lave normalmente na pia, com detergente comum
 🌡️ Evite choque térmico: nada de ir da geladeira direto pro calor (nem o contrário)
 ☀️ Seque bem antes de guardar
-❓ Micro-ondas ou lava-louças? Cada peça é uma — pergunte no direct antes
 
 **Peças decorativas**
-🍃 Pratos pintados e vasos: pano levemente úmido, sem esfregar
+💧 Todas as peças podem ser lavadas normalmente, inclusive pratos e vasos decorativos
 🖼️ Na parede, use suporte próprio pra prato, bem firme
-🌷 Em vaso sem esmalte por dentro, coloque as flores num copo de vidro
+🌷 Todos os vasos podem receber flores, com água direto neles
 🚫 Longe de beiradas e lugares de passagem
 
 **Na hora de guardar**
@@ -752,10 +755,12 @@ ${RODAPE}
     titulo: 'O que é Raku? A queima explicada', ids: [56, 57, 58, 59],
     slides: [
       { tipo: 'capa', layout: 'faixa', chip: 'Do fogo à peça', foto: cat('vaso-raku-bruma-esmeralda.webp'), titulo: 'O que é Raku?', sub: 'Fogo, fumaça e um brilho que nunca se repete' },
+      // Correção da Anasor (18/12): a peça não "vai pra fumaça". O material
+      // PEGA FOGO e a fumaça sai desse fogo; o brilho vem da falta de oxigênio.
       { tipo: 'passos', chip: 'A queima Raku', titulo: 'Como nasce um Raku', foto: nova('vasos-raku/raku-verde-2.jpg'), itens: [
-        { icone: 'flame', titulo: 'Sai em brasa', texto: 'A peça sai do forno ainda incandescente.' },
-        { icone: 'smoke', titulo: 'Vai pra fumaça', texto: 'Quente, entra num recipiente com serragem ou papel, que pega fogo com o calor dela.' },
-        { icone: 'sparkles', titulo: 'Nasce o brilho', texto: 'A fumaça e a falta de oxigênio craquelam o esmalte e criam reflexos metálicos.' },
+        { icone: 'flame', titulo: 'Sai em brasa', texto: 'A peça sai do forno incandescente e vai pra um recipiente com serragem, folhas ou papel.' },
+        { icone: 'flame', titulo: 'Pega fogo', texto: 'O calor da peça incendeia o material. É desse fogo que sai a fumaça.' },
+        { icone: 'sparkles', titulo: 'Nasce o brilho', texto: 'Fechado o recipiente, o fogo consome o oxigênio. É a falta dele que cria os reflexos metálicos.' },
       ] },
       { tipo: 'zoom', chip: 'De perto', foto: nova('vasos-raku/raku-verde-1.jpg'), foco: [0.5, 0.36], lenteFracao: 0.26, rotulo: 'O efeito', texto: 'Verde, cobre e preto: o desenho é do fogo, não do pincel.', titulo: 'Reflexos metálicos', sub: 'Por isso nenhum vaso Raku sai igual ao outro' },
       { tipo: 'mosaico', chip: 'Os 3 vasos', titulo: 'Três vasos, três fogos', itens: [
@@ -771,9 +776,9 @@ _Fogo, fumaça e um brilho que nunca se repete._
 
 Raku é uma técnica de queima de origem japonesa — e é por isso que os nossos vasos Raku têm aquele brilho metálico tão diferente:
 
-1️⃣ **Sai em brasa** — a peça sai do forno ainda incandescente
-2️⃣ **Vai pra fumaça** — quente, entra num recipiente com serragem ou papel, que pega fogo com o calor dela mesma
-3️⃣ **Nasce o brilho** — a fumaça e a falta de oxigênio craquelam o esmalte e criam os reflexos metálicos
+1️⃣ **Sai em brasa** — a peça sai do forno incandescente e vai pra um recipiente com serragem, folhas ou papel
+2️⃣ **Pega fogo** — o calor da peça incendeia o material, e é desse fogo que sai a fumaça
+3️⃣ **Nasce o brilho** — o recipiente é fechado, o fogo consome o oxigênio, e é a falta de oxigênio que faz nascer os reflexos metálicos
 
 O desenho é do fogo, não do pincel: por isso nenhum vaso Raku sai igual ao outro.
 
@@ -836,7 +841,7 @@ _As peças que marcaram o nosso ano._
 Que ano! Algumas peças que marcaram 2026 por aqui:
 
 🍕 **Hora da Pizza** — os pratos em formato de fatia
-🔥 **Vasos Raku** — o brilho metálico que nasce na fumaça
+🔥 **Vasos Raku** — o brilho metálico que nasce do fogo e da falta de oxigênio
 👼 **Anjos de Luz** — lembrancinhas de Natal, Batizado e Primeira Eucaristia
 🤍 **Vaso Vestido Rendado** — renda no barro
 🏡 **Casinhas de Fada** — luz escapando pelas janelinhas
@@ -854,7 +859,8 @@ ${RODAPE}
     titulo: 'Caneca Pássaro Azul ao Amanhecer — o primeiro café de 2027', ids: [28], esquecida: 'nunca teve post; só 2 fotos no site, caneca escura que some na listagem',
     slides: [
       { tipo: 'capa', chip: 'O primeiro café do ano', foto: cat('caneca-passaro-azul.jpg'), titulo: 'O primeiro<br>café de 2027', sub: 'Caneca Pássaro Azul ao Amanhecer' },
-      { tipo: 'zoom', foto: cat('caneca-passaro-azul.jpg'), foco: [0.57, 0.42], lenteFracao: 0.34, rotulo: 'Curioso', texto: 'O pássaro de bico laranja inclina a cabeça pra dentro da caneca.', titulo: 'Como se quisesse<br>provar o café', sub: 'Com uma flor vermelha aplicada ao lado' },
+      // Correção da Anasor (18/12): a cabeça do passarinho é virada pra FORA.
+      { tipo: 'zoom', foto: cat('caneca-passaro-azul.jpg'), foco: [0.57, 0.42], lenteFracao: 0.34, rotulo: 'Curioso', texto: 'O pássaro de bico laranja olha pra fora da caneca.', titulo: 'Como se espiasse<br>quem vem pro café', sub: 'Com uma flor vermelha aplicada ao lado' },
       { tipo: 'checklist', chip: 'Pra quem é', titulo: 'Pra quem começa<br>o dia com calma', foto: ext('caneca-passaro-azul-2.jpg'), itens: [
         'Ama <b>observar pássaros</b>',
         'Não abre mão do <b>café da manhã</b>',
@@ -867,7 +873,7 @@ ${RODAPE}
     legenda: `☕ **Caneca Pássaro Azul ao Amanhecer** 🐦
 _O primeiro café de 2027._
 
-Um pássaro de bico laranja inclina a cabeça pra dentro da caneca, como se também quisesse provar o café — uma cena em cerâmica, com humor e delicadeza. Ao lado, uma flor vermelha aplicada equilibra o esmalte escuro em degradê.
+Um pássaro de bico laranja pousa na borda com a cabeça virada pra fora da caneca, como se espiasse quem vem pro café — uma cena em cerâmica, com humor e delicadeza. Ao lado, uma flor vermelha aplicada equilibra o esmalte escuro em degradê.
 
 Pra quem ama observar pássaros, não abre mão do café da manhã ou simplesmente gosta de objeto com história pra contar.
 
@@ -926,13 +932,15 @@ ${RODAPE}
   {
     numero: '042', slug: 'kit-2-copos-ondas-do-mar', data: '29/12', hora: '19h', tema: 'raku', tipo: 'PEÇA',
     titulo: 'Kit 2 Copos Ondas do Mar — brinde com cara de mar', ids: [40], esquecida: 'nunca teve post; só 2 fotos, kit pequeno no fim dos conjuntos',
+    // Correção da Anasor (18/12): são copinhos de DOSE (licor, cachaça),
+    // pequenos demais pra suco ou água.
     slides: [
-      { tipo: 'capa', layout: 'faixa', chip: 'Brinde da virada', foto: cat('kit-2-copos-ondas-azuis.jpg'), titulo: 'Um brinde com cara de mar', sub: 'Kit 2 Copos Ondas do Mar' },
-      { tipo: 'zoom', foto: cat('kit-2-copos-ondas-azuis.jpg'), foco: [0.25, 0.56], lenteFracao: 0.24, rotulo: 'A onda', texto: 'Degradê de azul-marinho ao branco, como onda quebrando na areia.', titulo: 'Cada copo, uma onda', sub: 'A textura do esmalte dá o movimento' },
-      { tipo: 'tresJeitos', chip: '3 jeitos de usar', titulo: '3 jeitos de usar', foto: ext('kit-2-copos-ondas-azuis-2.jpg'), itens: [
-        { icone: 'wine', titulo: 'Na virada', texto: 'O brinde de Réveillon, a dois.' },
-        { icone: 'waves', titulo: 'No verão', texto: 'Água e suco com clima de praia.' },
-        { icone: 'heart', titulo: 'Em par', texto: 'Presente pra dividir com alguém.' },
+      { tipo: 'capa', layout: 'faixa', chip: 'Brinde da virada', foto: cat('kit-2-copos-ondas-azuis.jpg'), titulo: 'Um brinde com cara de mar', sub: 'Kit 2 Copos Ondas do Mar: copinhos de shot' },
+      { tipo: 'zoom', foto: cat('kit-2-copos-ondas-azuis.jpg'), foco: [0.25, 0.56], lenteFracao: 0.24, rotulo: 'A onda', texto: 'Degradê de azul-marinho ao branco, como onda quebrando na areia.', titulo: 'Cada copinho, uma onda', sub: 'Tamanho de shot, pra licor e cachaça' },
+      { tipo: 'tresJeitos', chip: 'Copinhos de shot', titulo: '3 jeitos de brindar', foto: ext('kit-2-copos-ondas-azuis-2.jpg'), itens: [
+        { icone: 'sparkles', titulo: 'Na virada', texto: 'Um licor pra brindar 2027.' },
+        { icone: 'users', titulo: 'Entre amigos', texto: 'Uma cachacinha e boa conversa.' },
+        { icone: 'wine', titulo: 'Após a ceia', texto: 'Um digestivo pra fechar a noite.' },
       ] },
       { tipo: 'vitrine', foto: ext('kit-2-copos-ondas-azuis-2.jpg'), nome: 'Kit 2 Copos Ondas do Mar', frase: 'Peça exclusiva, sem produção em série' },
       { tipo: 'cta', titulo: 'Pule as 7 ondas<br>com estilo', direct: 'Quer saber o prazo? Chama no direct' },
@@ -940,16 +948,16 @@ ${RODAPE}
     legenda: `🌊 **Kit 2 Copos Ondas do Mar** 🥂
 _Um brinde com cara de mar._
 
-Dois copos com esmalte em degradê de azul-marinho ao branco, como o movimento de uma onda quebrando na areia. A textura levemente irregular do esmalte reforça o efeito — cada copo sai um pouco diferente do outro, mesmo nascendo do mesmo lote.
+Dois copinhos de shot com esmalte em degradê de azul-marinho ao branco, como o movimento de uma onda quebrando na areia. A textura levemente irregular do esmalte reforça o efeito — cada copinho sai um pouco diferente do outro, mesmo nascendo do mesmo lote.
 
-🥂 Perfeitos pro brinde da virada, pra água e suco no verão, ou pra presentear em par.
+🥃 Pequenos, do tamanho de uma dose: pro licor do brinde da virada, pra cachacinha entre amigos ou pro digestivo depois da ceia. E ficam lindos de presente, em par.
 
 ✨ **Comece 2027 com uma peça feita à mão** — kit exclusivo, sem produção em série.
 
 ${RODAPE}
 
 📩 Quer saber o prazo de envio? Chama no direct.`,
-    hashtags: '#coposdeceramica #reveillon #anonovo #brinde #ceramicaartesanal #feitoamao #pecaunica #mesaposta #verao #artesanatobrasileiro',
+    hashtags: '#copodeshot #licor #reveillon #anonovo #brinde #ceramicaartesanal #feitoamao #pecaunica #mesaposta #artesanatobrasileiro',
   },
 
   // ======================================================= 30/12
@@ -1371,7 +1379,7 @@ img{width:100%;aspect-ratio:4/5;border-radius:5px} figcaption{font-size:21px;col
   console.log('folha _PREVIEW-REVISAO-slides.png gravada');
 }
 
-module.exports = { POSTS };
+module.exports = { POSTS, folhaGeral, folhaRevisao, gravarPreview };
 
 if (require.main === module) {
   main().catch((e) => { console.error(e.message || e); process.exit(1); });
