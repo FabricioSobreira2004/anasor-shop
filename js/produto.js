@@ -431,8 +431,10 @@ function montarDetalhe(produto) {
   };
 
   const CUIDADOS_PADRAO = {
+    // Palavra da própria Anasor: TODAS as peças podem ser lavadas. Nada
+    // de "só à mão" ou "pano úmido" aqui (os posts dizem o mesmo).
     ceramica:
-      'Lave à mão, com água morna e sabão neutro, evitando mudanças bruscas de temperatura. Pequenas variações de cor, textura e formato em relação às fotos são normais — fazem parte da autenticidade do trabalho manual.',
+      'Todas as peças podem ser lavadas normalmente, com detergente comum. Evite mudanças bruscas de temperatura. Pequenas variações de cor, textura e formato em relação às fotos são normais — fazem parte da autenticidade do trabalho manual.',
     croche: 'Lave à mão e seque à sombra, para preservar as fibras.',
   };
 

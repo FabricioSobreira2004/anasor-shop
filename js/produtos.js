@@ -897,7 +897,7 @@ const produtos = [
     // "Caneca Artística [Nome]" (padronização — ver comentário completo em id 20)
     nome: "Caneca Artística Pássaro Azul ao Amanhecer",
     descricao:
-      "Um pássaro de bico laranja inclina a cabeça para dentro desta caneca de esmalte escuro em degradê, como se também quisesse provar o café — uma cena capturada em cerâmica com humor e delicadeza. Ao lado, uma flor vermelha aplicada completa a composição, equilibrando o visual mais sóbrio do esmalte. Para quem ama observar pássaros, ou simplesmente aprecia um objeto de mesa com <span class='realce'>história para contar</span>, esta é uma peça que <span class='realce--ouro'>não se repete</span> no ateliê.",
+      "Um pássaro de bico laranja pousa na borda desta caneca de esmalte escuro em degradê, com a cabeça virada para fora, como se espiasse quem vem para o café — uma cena capturada em cerâmica com humor e delicadeza. Ao lado, uma flor vermelha aplicada completa a composição, equilibrando o visual mais sóbrio do esmalte. Para quem ama observar pássaros, ou simplesmente aprecia um objeto de mesa com <span class='realce'>história para contar</span>, esta é uma peça que <span class='realce--ouro'>não se repete</span> no ateliê.",
     preco: 134.9,
     categoria: "ceramica",
     subcategoria: "Canecas Artísticas",
@@ -1151,7 +1151,7 @@ const produtos = [
     id: 40,
     nome: "Kit 2 Copos Ondas do Mar",
     descricao:
-      "Dois copos com esmalte em degradê de azul-marinho para branco, como o movimento de uma onda quebrando na areia — perfeitos para servir água, suco ou vinho tinto numa mesa que pede um toque de mar. A textura levemente irregular do esmalte reforça o efeito de movimento, tornando cada copo <span class='realce'>ligeiramente diferente</span> do outro, mesmo nascendo do mesmo lote. Um kit de 2 peças, ideal para presentear em par — <span class='realce--ouro'>peça exclusiva</span>, sem produção em série.",
+      "Dois <span class='realce'>copinhos de shot</span> com esmalte em degradê de azul-marinho para branco, como o movimento de uma onda quebrando na areia — do tamanho de uma dose, para servir licor, cachaça ou um digestivo depois do jantar. A textura levemente irregular do esmalte reforça o efeito de movimento, tornando cada copinho <span class='realce'>ligeiramente diferente</span> do outro, mesmo nascendo do mesmo lote. Um kit de 2 peças, ideal para presentear em par — <span class='realce--ouro'>peça exclusiva</span>, sem produção em série.",
     // "De" = preço praticado antes do corte de ~10% de 20/10 (commit
     // 48f9cd9). O selo "Lançamento -N%" é calculado no main.js.
     precoOriginal: 149.9,
@@ -1498,7 +1498,7 @@ const produtos = [
   // cada um também em sessão solo (raku-verde-*/raku-escuro-*) — menos
   // o primeiro (squat, sem sessão própria no material entregue; usa um
   // recorte da foto de grupo como capa, ver comentário nele). Só
-  // descrevo efeito de queima/esmalte que aparece NA FOTO (fumaça,
+  // descrevo efeito de queima/esmalte que aparece NA FOTO (manchas,
   // brilho metálico) — nada de craquelado ou processo que eu não veja.
   {
     // SEM sessão solo no material (só aparece nas fotos de grupo,
@@ -1508,12 +1508,12 @@ const produtos = [
     id: 56,
     nome: "Vaso Raku Terra Firme",
     descricao:
-      "Vaso em cerâmica queimado pela técnica <span class='realce'>Raku</span>, com a superfície marcada pela fumaça da queima em tons de terra queimada e preto fosco — cada mancha nasceu do próprio fogo, então não existe um igual. Silhueta baixa e encorpada, com ombros largos que se fecham suavemente até a boca. Peça <span class='realce--ouro'>única no ateliê</span>, decorativa, para compor uma mesa de centro, um aparador ou uma estante.",
+      "Vaso em cerâmica queimado pela técnica <span class='realce'>Raku</span>: ele sai do forno em brasa e vai para um recipiente com serragem, folhas ou papel, que pega fogo — e é desse fogo que vem a fumaça. Com o recipiente fechado, a falta de oxigênio termina de marcar a superfície, em tons de terra queimada e preto fosco — cada mancha nasceu do próprio fogo, então não existe um igual. Silhueta baixa e encorpada, com ombros largos que se fecham suavemente até a boca. Peça <span class='realce--ouro'>única no ateliê</span>, decorativa, para compor uma mesa de centro, um aparador ou uma estante.",
     preco: 129.0,
     categoria: "ceramica",
     subcategoria: "Vasos Raku",
     selo: "queima-raku",
-    materiaPrima: "Cerâmica queimada pela técnica Raku, com redução em fumaça.",
+    materiaPrima: "Cerâmica queimada pela técnica Raku: fogo em recipiente fechado, com falta de oxigênio.",
     imagem: "img/produtos/vaso-raku-terra-firme.webp",
     imagensExtras: ["img/produtos/angulos-extras/vaso-raku-terra-firme-2.webp"],
     dimensoes: "A definir",
@@ -1523,12 +1523,12 @@ const produtos = [
     id: 57,
     nome: "Vaso Raku Bruma Esmeralda",
     descricao:
-      "Vaso em cerâmica queimado pela técnica <span class='realce'>Raku</span>, com um brilho metálico esverdeado que atravessa o corpo em nuvens — efeito que só essa queima consegue, e que nunca sai igual duas vezes. Corpo alongado, ombros marcados e boca levemente irregular, como só se vê em peça feita à mão. Peça <span class='realce--ouro'>única no ateliê</span>, decorativa, para um canto que pede um toque de cor rara.",
+      "Vaso em cerâmica queimado pela técnica <span class='realce'>Raku</span>, com um brilho metálico esverdeado que atravessa o corpo em nuvens. O vaso sai do forno em brasa e vai para um recipiente com serragem, folhas ou papel, que pega fogo; com o recipiente fechado, é a falta de oxigênio que faz nascer o brilho — e ele nunca sai igual duas vezes. Corpo alongado, ombros marcados e boca levemente irregular, como só se vê em peça feita à mão. Peça <span class='realce--ouro'>única no ateliê</span>, decorativa, para um canto que pede um toque de cor rara.",
     preco: 129.0,
     categoria: "ceramica",
     subcategoria: "Vasos Raku",
     selo: "queima-raku",
-    materiaPrima: "Cerâmica queimada pela técnica Raku, com redução em fumaça.",
+    materiaPrima: "Cerâmica queimada pela técnica Raku: fogo em recipiente fechado, com falta de oxigênio.",
     imagem: "img/produtos/vaso-raku-bruma-esmeralda.webp",
     imagensExtras: [
       "img/produtos/angulos-extras/vaso-raku-bruma-esmeralda-2.webp",
@@ -1542,12 +1542,12 @@ const produtos = [
     id: 58,
     nome: "Vaso Raku Noite Lavrada",
     descricao:
-      "Vaso em cerâmica queimado pela técnica <span class='realce'>Raku</span>, em preto fosco profundo, com a superfície lavrada por marcas da própria queima — uma textura que lembra madeira talhada, mas é só o fogo e a fumaça trabalhando o barro. O maior dos três vasos Raku do ateliê, com corpo generoso e boca larga. Peça <span class='realce--ouro'>única no ateliê</span>, decorativa, perfeita como destaque solo.",
+      "Vaso em cerâmica queimado pela técnica <span class='realce'>Raku</span>, em preto fosco profundo, com a superfície lavrada por marcas da própria queima — uma textura que lembra madeira talhada, mas é só o fogo trabalhando o barro: o vaso sai do forno em brasa e vai para um recipiente com serragem, folhas ou papel, que pega fogo e depois é fechado, sem oxigênio. O maior dos três vasos Raku do ateliê, com corpo generoso e boca larga. Peça <span class='realce--ouro'>única no ateliê</span>, decorativa, perfeita como destaque solo.",
     preco: 129.0,
     categoria: "ceramica",
     subcategoria: "Vasos Raku",
     selo: "queima-raku",
-    materiaPrima: "Cerâmica queimada pela técnica Raku, com redução em fumaça.",
+    materiaPrima: "Cerâmica queimada pela técnica Raku: fogo em recipiente fechado, com falta de oxigênio.",
     imagem: "img/produtos/vaso-raku-noite-lavrada.webp",
     imagensExtras: [
       "img/produtos/angulos-extras/vaso-raku-noite-lavrada-2.webp",
@@ -1569,14 +1569,14 @@ const produtos = [
     id: 59,
     nome: "Kit dos 3 Vasos Raku",
     descricao:
-      "Os três vasos <span class='realce'>Raku</span> do ateliê, juntos: Terra Firme, Bruma Esmeralda e Noite Lavrada — cada um com sua própria queima, sua própria fumaça, seu próprio brilho. Compram-se juntos ou separados; levando os três, sai mais em conta. Peças <span class='realce--ouro'>únicas, feitas à mão</span>, para compor uma mesa ou estante com três personalidades que conversam entre si.",
+      "Os três vasos <span class='realce'>Raku</span> do ateliê, juntos: Terra Firme, Bruma Esmeralda e Noite Lavrada — cada um com sua própria queima, seu próprio fogo, seu próprio efeito. Na queima Raku, a peça sai do forno em brasa e o material em volta dela pega fogo; com o recipiente fechado, a falta de oxigênio faz nascer os reflexos metálicos. Compram-se juntos ou separados; levando os três, sai mais em conta. Peças <span class='realce--ouro'>únicas, feitas à mão</span>, para compor uma mesa ou estante com três personalidades que conversam entre si.",
     precoOriginal: 387.0,
     preco: 300.0,
     categoria: "ceramica",
     subcategoria: "Vasos Raku",
     selo: ["kit", "queima-raku"],
     componentesKit: [56, 57, 58],
-    materiaPrima: "Cerâmica queimada pela técnica Raku, com redução em fumaça.",
+    materiaPrima: "Cerâmica queimada pela técnica Raku: fogo em recipiente fechado, com falta de oxigênio.",
     imagem: "img/produtos/kit-3-vasos-raku.webp",
     imagensExtras: [
       "img/produtos/angulos-extras/kit-3-vasos-raku-2.webp",
