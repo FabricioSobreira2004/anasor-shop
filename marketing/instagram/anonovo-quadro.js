@@ -238,7 +238,7 @@ function quadroAnoNovoHtml(q, largura, altura) {
     <svg class="an-enfeites" width="${largura}" height="${altura}" style="z-index:1;">${defsAn()}${atras.join('')}</svg>
     <div class="an-moldura ${t.claro ? '' : 'an-moldura--raku'}" style="left:${q.x}px; top:${q.y}px; width:${q.w}px; height:${q.h}px; z-index:2;"></div>
     <div class="an-filete" style="left:${q.x + borda - 7}px; top:${q.y + borda - 7}px; width:${q.w - 2 * (borda - 7)}px; height:${q.h - 2 * (borda - 7)}px; z-index:2;"></div>
-    <div class="an-foto foto-peca" style="left:${q.x + borda}px; top:${q.y + borda}px; width:${q.w - 2 * borda}px; height:${q.h - 2 * borda}px; z-index:3;"><img src="${q.fotoUri}" alt="" style="object-position:${pos}; transform:scale(${zoom}); transform-origin:${pos};"></div>
+    ${/* revisão 18/12: foto já encaixada pela caixa da peça (encaixe-foto.js) */ q.janelaHtml || `<div class="an-foto foto-peca" style="left:${q.x + borda}px; top:${q.y + borda}px; width:${q.w - 2 * borda}px; height:${q.h - 2 * borda}px; z-index:3;"><img src="${q.fotoUri}" alt="" style="object-position:${pos}; transform:scale(${zoom}); transform-origin:${pos};"></div>`}
     <svg class="an-enfeites" width="${largura}" height="${altura}" style="z-index:4;">${defsAn()}${frente.join('')}</svg>`;
   return { html };
 }

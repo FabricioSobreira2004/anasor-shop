@@ -21,12 +21,22 @@
 //  - classes centralizáveis (.titulo/.sub/.eyebrow) só em texto que é de
 //    fato centralizado em x=540 (a checagem acusa o que não estiver);
 //  - nenhum <div> dentro de <p> (CLAUDE.md: o parser fecha o <p> sozinho).
+//
+// REVISÃO 2026-12-18 (Fabrício conferiu slide a slide):
+//  - foto: o recorte sai da CAIXA da peça (fotos-caixas.js + encaixe-foto.js),
+//    nunca mais de object-position "no olho" — quadro 100% coberto, peça
+//    inteira e centralizada, medido no DOM em todo slide;
+//  - Natal: guirlanda fina e laço pequeno EM CIMA da moldura, sem entrar na
+//    foto; a moldura é a mesma dourada art déco do Ano Novo (a preferida);
+//  - nenhum texto solto: todo título/legenda vai em apoio() — caixa 3D,
+//    bilhete de papel escrito à mão ou traço de pincel.
 // ============================================================
 
 const P = require('./gerar-posts.js');
 const N = require('./natal-quadro.js');
 const A = require('./anonovo-quadro.js');
 const T = require('./tema-escuro-dezembro.js');
+const E = require('./encaixe-foto.js');
 
 const W = 1080;
 const H = 1350;
@@ -110,7 +120,7 @@ function css(tema) {
     ${A.cssQuadroAn()}
     /* tratamento de luz/cor da foto: leve, uniforme e honesto (sem mudar
        a cor do esmalte) — só tira o "acinzentado" de foto de celular */
-    .foto-peca img, .mold-s img, .lente-foto { filter: brightness(1.035) contrast(1.06) saturate(1.06); }
+    .janela img, .lente-foto { filter: brightness(1.035) contrast(1.06) saturate(1.06); }
     .marca-as { position:absolute; inset:0; background-image:${c ? MONOGRAMA_CLARO : T.MONOGRAMA_ESCURO}; background-size:380px; pointer-events:none; z-index:0; }
 
     .titulo { font-family:'Fraunces', serif; font-style:italic; font-weight:600; text-align:center; color:${t.texto}; letter-spacing:-0.01em;
@@ -131,11 +141,11 @@ function css(tema) {
     .chip-logo { position:absolute; z-index:9; border-radius:50%; display:flex; align-items:center; justify-content:center;
       background: conic-gradient(from 210deg, #8A6A36, #F6E3B4, #D4A547, #7A5A2A, #F4DDA6, #9C7A40, #8A6A36);
       box-shadow: 0 16px 30px rgba(0,0,0,0.42), 0 5px 0 #5E4220, inset 0 2px 3px rgba(255,255,255,0.75), inset 0 -3px 5px rgba(60,30,5,0.45); }
-    .chip-logo .miolo { width:84%; height:84%; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:14%;
+    .chip-logo .miolo { overflow:hidden; width:84%; height:84%; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:14%;
       background:${c ? 'radial-gradient(circle at 35% 30%, #FFFFFF, #F3E9DA 75%)' : 'radial-gradient(circle at 35% 30%, #3A2516, #17110C 78%)'};
       box-shadow: inset 0 4px 10px rgba(0,0,0,0.35); position:relative; }
     .chip-logo .miolo::after { content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(ellipse 70% 40% at 35% 18%, rgba(255,255,255,0.30), rgba(255,255,255,0) 70%); }
-    .chip-logo img { width:100%; height:100%; object-fit:contain; }
+    .chip-logo img { width:100%; height:100%; object-fit:contain; transform:scale(1.75); } /* o arquivo da logo tem muita margem: sem isso ela some no medalhão */
 
     .rosto-anasor { position:relative; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none;
       background: conic-gradient(from 200deg, #8A6A36, #F4DDA6, #D4A547, #7A5A2A, #F4DDA6, #9C7A40, #8A6A36);
@@ -155,16 +165,19 @@ function css(tema) {
     .selo-3d__med svg { position:relative; z-index:1; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
     .selo-3d__txt { font-weight:600; font-size:22px; line-height:1.22; text-align:center; color:${c ? '#4A3626' : '#F1E4D0'}; }
 
-    .botao { display:inline-flex; align-items:center; justify-content:center; gap:16px; padding:24px 66px; border-radius:999px;
+    .botao { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:16px; padding:24px 66px; border-radius:999px;
       font-weight:600; font-size:35px; color:#FFF;
       background: linear-gradient(180deg, #D8775A, #A8402A 60%, #8E3522);
-      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -4px 8px rgba(0,0,0,0.25), 0 8px 0 #6A2414, 0 20px 34px rgba(0,0,0,0.35); }
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -6px 10px rgba(0,0,0,0.28), 0 0 0 4px #E8C27A, 0 11px 0 4px #6A2414, 0 26px 36px rgba(0,0,0,0.38); }
+    .botao::before { content:''; position:absolute; left:26px; right:26px; top:7px; height:38%; border-radius:999px; background:linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0.04)); }
+    .botao > * { position:relative; }
     .fita { display:inline-flex; align-items:center; gap:12px; font-weight:600; font-size:26px; color:#3E2E22; padding:13px 30px; border-radius:12px;
       background: linear-gradient(180deg, #F6E3B4, #D4A547); box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), 0 5px 0 #8A6A2A, 0 12px 22px rgba(0,0,0,0.28); }
     .linha-direct { display:inline-flex; align-items:center; gap:12px; font-weight:500; font-size:28px; color:${t.texto}; }
 
     /* cartão gummy (listas, dicas, legendas) */
-    .cartao { position:absolute; border-radius:30px; background:${cartaoBg}; border:1.5px solid ${c ? 'rgba(185,140,80,0.55)' : 'rgba(217,178,111,0.55)'};
+    .cartao { position:absolute; }
+    .cartao, .painel { border-radius:30px; background:${cartaoBg}; border:1.5px solid ${c ? 'rgba(185,140,80,0.55)' : 'rgba(217,178,111,0.55)'};
       box-shadow: inset 0 1.5px 0 ${c ? '#FFFFFF' : 'rgba(255,236,200,0.25)'}, inset 0 -6px 12px ${c ? 'rgba(140,100,60,0.10)' : 'rgba(0,0,0,0.35)'}, 0 7px 0 ${cartaoDegrau}, 0 20px 36px rgba(0,0,0,${c ? 0.18 : 0.45}); }
     .med-ic { flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative;
       background: radial-gradient(circle at 35% 28%, #E58A68, #B5502F 55%, #8E3522);
@@ -202,6 +215,36 @@ function css(tema) {
     .numero-foil { font-family:'Fraunces', serif; font-weight:700; font-style:italic; line-height:0.9; letter-spacing:-0.03em;
       background: linear-gradient(180deg, #FFF3CF 0%, #E9C77E 35%, #B8873E 62%, #F6DFA6 80%, #9C7434 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
       filter: drop-shadow(0 4px 0 ${c ? '#9C7434' : '#5E4220'}) drop-shadow(0 18px 24px rgba(0,0,0,0.35)); }
+
+    /* ---- encaixe: a janela recorta, a <img> vem posicionada em px ---- */
+    .janela { position:absolute; overflow:hidden; background:#1A120C; }
+    .janela img { position:absolute; display:block; max-width:none; }
+    .janela::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow: inset 0 10px 20px rgba(0,0,0,0.28), inset 0 -5px 12px rgba(0,0,0,0.14); pointer-events:none; }
+
+    /* ---- apoios de texto (nada flutuando) ---- */
+    .apoio { position:relative; display:inline-flex; flex-direction:column; align-items:center; text-align:center; max-width:${W - 2 * M}px; }
+    .ap-caixa { padding:18px 46px 20px; gap:6px; }
+    .ap-caixa .titulo { text-shadow:none; }
+    .ap-papel { padding:24px 58px 22px; gap:2px; border-radius:4px 6px 5px 7px; transform:rotate(-1.1deg); color:#5A2E1E;
+      background: repeating-linear-gradient(180deg, rgba(168,64,42,0) 0 45px, rgba(168,64,42,0.10) 45px 47px), linear-gradient(160deg, #FFFEF9, #FBF1DD 70%, #F3E3C6);
+      box-shadow: 0 1px 0 #FFF inset, 0 2px 3px rgba(60,30,10,0.25), 0 16px 26px rgba(40,20,5,${c ? 0.24 : 0.55}), 12px 22px 20px -14px rgba(40,20,5,0.35); }
+    .ap-papel::before { content:''; position:absolute; top:-15px; left:50%; width:128px; height:30px; transform:translateX(-50%) rotate(1.6deg);
+      background:linear-gradient(180deg, rgba(214,120,90,0.85), rgba(184,87,58,0.85)); box-shadow:0 3px 5px rgba(0,0,0,0.2);
+      clip-path:polygon(0 0, 2% 25%, 0 50%, 2% 75%, 0 100%, 100% 100%, 98% 75%, 100% 50%, 98% 25%, 100% 0); }
+    .ap-papel .titulo, .ap-papel .sub, .ap-papel .mao { font-family:'Caveat', cursive; font-style:normal; font-weight:700; color:#6B2E1C; text-shadow:none; letter-spacing:0; font-variation-settings:normal; }
+    .ap-papel .titulo { padding:0 0.16em; } /* o traço final da Caveat passa da caixa e era cortado */
+    .sub, .mao, .txt-corpo { text-wrap:balance; }
+    .ap-papel .sub, .ap-papel .mao { color:#7A4A32; font-weight:600; text-align:center; }
+    .ap-papel .sub b { color:#A8402A; font-weight:700; }
+    .ap-traco { gap:30px; }
+    .ap-traco .txt { position:relative; display:block; padding:0 30px 10px; }
+    .ap-traco .txt > svg { position:absolute; left:-2%; width:104%; bottom:-24px; height:38px; z-index:0; filter:drop-shadow(0 5px 4px rgba(0,0,0,${c ? 0.18 : 0.45})); }
+    .ap-traco .titulo { position:relative; z-index:1; }
+    .plaqueta { display:inline-flex; align-items:center; justify-content:center; gap:10px; text-align:center; border-radius:16px; padding:10px 26px 11px; background:${cartaoBg};
+      border:1.5px solid ${c ? 'rgba(185,140,80,0.55)' : 'rgba(217,178,111,0.55)'}; box-shadow: inset 0 1.5px 0 ${c ? '#FFFFFF' : 'rgba(255,236,200,0.25)'}, 0 5px 0 ${cartaoDegrau}, 0 12px 20px rgba(0,0,0,${c ? 0.16 : 0.45}); }
+    .aro { position:absolute; border-radius:50%; background: conic-gradient(from 210deg, #8A6A36, #F6E3B4, #D4A547, #7A5A2A, #F4DDA6, #9C7A40, #F6E3B4, #8A6A36);
+      box-shadow: 0 0 90px rgba(255,214,140,${c ? 0.35 : 0.30}), 0 40px 60px rgba(0,0,0,${c ? 0.32 : 0.6}), 0 12px 0 #5E4220, inset 0 4px 5px rgba(255,255,255,0.8), inset 0 -6px 10px rgba(60,30,5,0.5); }
+    .aro::after { content:''; position:absolute; inset:24px; border-radius:50%; box-shadow:0 0 0 4px rgba(90,60,20,0.55), 0 0 0 8px rgba(255,244,214,0.5); }
   `;
 }
 
@@ -211,37 +254,103 @@ function css(tema) {
 function fundo(ctx) {
   return tk(ctx.tema).natal ? N.fundoTemaHtml(ctx.tema, W, H, ctx.semente) : A.fundoAnoNovoHtml(ctx.tema, W, H, ctx.semente);
 }
+// Os brilhos agora ficam ATRÁS de tudo (z-index 0 num contexto próprio):
+// antes caíam por cima da peça e de letras ("Arrast✦").
 function brilho(ctx, qtd) {
-  return tk(ctx.tema).natal ? N.glitterHtml(ctx.tema, W, H, ctx.semente, qtd) : A.brilhosHtml(ctx.tema, W, H, ctx.semente, qtd);
+  const b = tk(ctx.tema).natal ? N.glitterHtml(ctx.tema, W, H, ctx.semente, qtd) : A.brilhosHtml(ctx.tema, W, H, ctx.semente, qtd);
+  return `<div style="position:absolute; inset:0; z-index:0;">${b}</div>`;
 }
 function pagina(ctx, corpo, glitter = 45) {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght,SOFT@9..144,0,400..700,0..100;9..144,1,400..700,0..100&family=Jost:wght@400;500;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght,SOFT@9..144,0,400..700,0..100;9..144,1,400..700,0..100&family=Jost:wght@400;500;600&family=Caveat:wght@600;700&display=block" rel="stylesheet">
 <style>${css(ctx.tema)}</style></head>
-<body>${fundo(ctx)}<div class="marca-as"></div>${corpo}${brilho(ctx, glitter)}</body></html>`;
+<body>${fundo(ctx)}<div class="marca-as"></div>${brilho(ctx, glitter)}${corpo}</body></html>`;
 }
-function logo(ctx, tam = 112, x = W - M - 112, y = 60) {
+function logo(ctx, tam = 120, x = W - M - 120, y = 40) {
   const src = tk(ctx.tema).claro ? ctx.logoUri : ctx.medalhaoUri;
   return `<div class="chip-logo" style="left:${x}px; top:${y}px; width:${tam}px; height:${tam}px;"><div class="miolo"><img src="${src}" alt="Anasor Sobreira"></div></div>`;
 }
 const ESTRELA = (cor) => `<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 1.5l2.2 7.1H21l-5.6 4.2 2.1 7-5.5-4.3-5.5 4.3 2.1-7L3 8.6h6.8z" fill="${cor}"/></svg>`;
+// Coração 3D (roxo/rosa), usado no lugar do emoji: emoji dentro da arte
+// sai chapado e com cara de fonte do sistema.
+let nCor = 0;
+function coracao(cor = 'roxo', tam = 58) {
+  nCor += 1;
+  const [a, b, c] = cor === 'rosa' ? ['#FFC2D6', '#E8618F', '#A32C5C'] : ['#E0C3FF', '#9B5DE0', '#5B2A9C'];
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 48 48" style="vertical-align:-0.12em; margin-left:10px; filter:drop-shadow(0 4px 4px rgba(0,0,0,0.3));"><defs><radialGradient id="cor${nCor}" cx="34%" cy="26%" r="80%"><stop offset="0%" stop-color="${a}"/><stop offset="45%" stop-color="${b}"/><stop offset="100%" stop-color="${c}"/></radialGradient></defs><path d="M24 43C10 33 4 25 4 16.5 4 10 9 5.5 14.5 5.5c4 0 7.500 2.200 9.500 6 2-3.800 5.500-6 9.500-6C39 5.500 44 10 44 16.500 44 25 38 33 24 43z" fill="url(#cor${nCor})"/><ellipse cx="14" cy="14" rx="4.600" ry="3" fill="#fff" opacity="0.7" transform="rotate(-35 14 14)"/></svg>`;
+}
+const comCoracao = (txt, tam) => txt.replace(/\{\{(roxo|rosa)\}\}/g, (_, c) => coracao(c, Math.round(tam * 0.92)));
 function etqTopo(ctx, texto) {
   if (!texto) return '';
   const t = tk(ctx.tema);
-  return `<div class="etq-topo">${ESTRELA(t.claro ? '#FFF8EE' : '#2A1A0C')}<span>${esc(texto)}</span></div>`;
+  return `<div class="etq-topo" style="top:62px;">${ESTRELA(t.claro ? '#FFF8EE' : '#2A1A0C')}<span>${esc(texto)}</span></div>`;
 }
 function rosto(ctx, tam) {
   return `<div class="rosto-anasor" style="width:${tam}px; height:${tam}px;"><div class="miolo"><img src="${ctx.rostoUri}" alt="Ilustração da Anasor Sobreira"></div></div>`;
 }
-// O quadro grande: de Natal ou de Ano Novo, conforme o tema do slide.
-function moldura(ctx, q) {
-  const fotoUri = ctx.uri(q.foto);
-  const sem = `${ctx.semente}-${q.x}-${q.y}`;
-  if (tk(ctx.tema).natal) return N.quadroHtml({ tema: ctx.tema, semente: sem, fotoUri, ...q }, W, H).html;
-  return A.quadroAnoNovoHtml({ tema: ctx.tema, semente: sem, fotoUri, ...q }, W, H).html;
+
+// JANELA DA FOTO — o coração da revisão. Recebe o retângulo do quadro e
+// devolve a foto já recortada pela caixa da peça. Se faltar fundo, usa a
+// versão prolongada (preparada antes pelo gerador; ver ctx.pedirFundo).
+function janela(ctx, foto, x, y, w, h, { redondo = false, ocupa = 0.82, raio = 4, z = 3 } = {}) {
+  const { caixa, luz, cena } = E.caixaDa(foto);
+  const [Wn, Hn] = ctx.dims(foto);
+  const q = E.enquadrar({ bw: w, bh: h, W: Wn, H: Hn, caixa, ocupa });
+  let uri = ctx.uri(foto); let Wt = Wn; let Ht = Hn; let cx = caixa; let px = q.x; let py = q.y;
+  if (q.ext) {
+    const e = q.ext;
+    Wt = Wn + e.l + e.r; Ht = Hn + e.t + e.b;
+    cx = [(caixa[0] * Wn + e.l) / Wt, (caixa[1] * Hn + e.t) / Ht, (caixa[2] * Wn + e.l) / Wt, (caixa[3] * Hn + e.t) / Ht];
+    px -= e.l * q.s; py -= e.t * q.s;
+    uri = ctx.pedirFundo(foto, e);
+  }
+  const nome = foto.split(/[\\/]/).pop();
+  return `<div class="janela" data-foto="${nome}" data-caixa="${cx.join(',')}" ${redondo ? 'data-redondo="1"' : ''} ${cena ? 'data-cena="1"' : ''} ${q.ext ? 'data-ext="1"' : ''} style="left:${x}px; top:${y}px; width:${w}px; height:${h}px; border-radius:${redondo ? '50%' : `${raio}px`}; z-index:${z};"><img src="${uri}" alt="" style="left:${px.toFixed(2)}px; top:${py.toFixed(2)}px; width:${(Wt * q.s).toFixed(2)}px; height:${(Ht * q.s).toFixed(2)}px;${luz !== 1 ? ` filter:brightness(${luz}) contrast(1.04) saturate(1.08);` : ''}"></div>`;
 }
-function moldS(ctx, x, y, w, h, foto, pos = '50% 50%', zoom = 1) {
-  return `<div class="mold-s" style="left:${x}px; top:${y}px; width:${w}px; height:${h}px;"><div class="janela"><img src="${ctx.uri(foto)}" alt="" style="object-position:${pos}; transform:scale(${zoom}); transform-origin:${pos};"></div></div>`;
+
+// Enfeite de Natal FINO: guirlanda estreita e laço pequeno apoiados na
+// borda de cima da moldura + raminho no canto de baixo. Nada entra na
+// foto (pedido: "a peça tem que aparecer mais que a decoração").
+function enfeiteNatal(ctx, q) {
+  const rng = T.criarRng(`fino-${ctx.semente}-${q.x}-${q.y}`);
+  const borda = q.borda;
+  const e = Math.max(0.26, Math.min(0.38, borda / 110)); // mais fina nos quadros pequenos
+  const yG = q.y + borda * 0.28;
+  const x0 = q.x + 6; const x1 = q.x + q.w - 6;
+  const cam = { fundo: [], meio: [], frente: [] };
+  const n = Math.round((x1 - x0) / (34 * e));
+  for (let i = 0; i <= n; i += 1) {
+    const x = x0 + (i / n) * (x1 - x0);
+    const c = ['fundo', 'meio', 'frente'][i % 3];
+    const ang = (x < q.x + q.w / 2 ? 180 : 0) + (rng() - 0.5) * 54;
+    cam[c].push(N.galhoSvg(x, yG - 6 + (rng() - 0.5) * 8, 84 * e * (0.8 + rng() * 0.4), ang, rng, e, c));
+  }
+  const luzes = N.piscaPisca(x0 + 12, x1 - 12, yG - 8, 3, 52, rng, 0.35).svg;
+  const laco = N.lacoSvg(q.x + q.w / 2, yG - 8, Math.min(112, borda * 2.5), N.TEMAS[ctx.tema].laco);
+  let canto = '';
+  if (!q.semCanto) {
+    const bx = q.x + q.w - 6; const by = q.y + q.h + 4;
+    const k = Math.min(1, borda / 38); // moldura estreita, raminho menor: não encosta na peça
+    const g = [];
+    for (let i = 0; i < 9; i += 1) g.push(N.galhoSvg(bx, by, (62 + rng() * 22) * k, -175 + i * 24 + (rng() - 0.5) * 10, rng, 0.42 * k, ['fundo', 'meio', 'frente'][i % 3]));
+    canto = `<g class="enfeite">${g.join('')}${N.bolaSvg(bx - 34 * k, by - 22 * k, 0, 13 * k, 'ouro', rng, true)}${N.azevinho(bx, by - 6, 0.46 * k)}</g>`;
+  }
+  return `<svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:5; overflow:visible; pointer-events:none;">${N.defsGlobais()}
+    <g class="enfeite">${cam.fundo.join('')}${cam.meio.join('')}${cam.frente.join('')}</g>${luzes}<g class="enfeite">${laco}</g>${canto}</svg>`;
+}
+
+// O quadro grande: a mesma moldura dourada art déco nos 4 temas; o que
+// muda é a festa em volta (raminho de Natal ou fogos e confete).
+function moldura(ctx, q) {
+  const borda = q.borda || 40;
+  const t = tk(ctx.tema);
+  const janelaHtml = janela(ctx, q.foto, q.x + borda, q.y + borda, q.w - 2 * borda, q.h - 2 * borda, { ocupa: q.ocupa });
+  const base = { tema: t.claro ? 'champanhe' : 'raku', semente: `${ctx.semente}-${q.x}-${q.y}`, x: q.x, y: q.y, w: q.w, h: q.h, escala: q.escala || 0.8, borda, janelaHtml };
+  if (t.natal) return A.quadroAnoNovoHtml({ ...base, confete: false, fogos: false }, W, H).html + enfeiteNatal(ctx, { ...q, borda });
+  return A.quadroAnoNovoHtml({ ...base, confete: q.confete, fogos: q.fogos }, W, H).html;
+}
+function moldS(ctx, x, y, w, h, foto) {
+  return `<div class="mold-s" style="left:${x}px; top:${y}px; width:${w}px; height:${h}px;"></div>${janela(ctx, foto, x + 12, y + 12, w - 24, h - 24, { raio: 9, z: 4, ocupa: 0.84 })}`;
 }
 // Os 4 selos da loja. Anjos de Luz NÃO são peça única (feitos em
 // quantidade — CLAUDE.md): neles o 2º selo vira "Embalado pra presente".
@@ -252,17 +361,22 @@ function selos(anjo = false) {
     ['truck', 'Frete grátis p/<br>todo o Brasil'],
     ['shield-check', 'Compra<br>segura'],
   ];
-  return `<div class="selos">${itens.map(([ic, txt]) => `<div class="selo-3d"><div class="selo-3d__med">${icone(ic, 36, '#FFF8EE', 2.1)}</div><span class="selo-3d__txt">${txt}</span></div>`).join('')}</div>`;
+  return `<div class="painel selos" style="padding:24px 10px 20px;">${itens.map(([ic, txt]) => `<div class="selo-3d"><div class="selo-3d__med">${icone(ic, 36, '#FFF8EE', 2.1)}</div><span class="selo-3d__txt">${txt}</span></div>`).join('')}</div>`;
 }
-// Enfeite de topo de página pros slides SEM quadro grande (mosaico,
-// dicas, mensagem, CTA): guirlanda no Natal; fogos + confete no Ano Novo.
-function enfeiteTopo(ctx, y = -40, escala = 0.8, posBolas = [0.33, 0.67]) {
+// Enfeite de topo dos slides SEM quadro grande. Natal: guirlanda fina
+// colada no alto da página, laço pequeno. Ano Novo: fogos + confete.
+function enfeiteTopo(ctx) {
   const rng = T.criarRng(`topo-${ctx.semente}`);
   if (tk(ctx.tema).natal) {
-    const g = N.guirlandaTopo(-30, W + 30, y, rng, ctx.tema, { escala, caimento: 60, posBolas });
-    return `<svg class="qn-enfeites" width="${W}" height="${H}" style="z-index:5;">${N.defsGlobais()}${g.svg}</svg>`;
+    const cam = { fundo: [], meio: [], frente: [] };
+    for (let i = 0; i <= 92; i += 1) {
+      const c = ['fundo', 'meio', 'frente'][i % 3];
+      cam[c].push(N.galhoSvg((i / 92) * W, 4 + (rng() - 0.5) * 8, 46 + rng() * 20, (i < 46 ? 180 : 0) + (rng() - 0.5) * 60, rng, 0.46, c));
+    }
+    const bolas = [0.07, 0.36, 0.64, 0.93].map((f, i) => N.bolaSvg(W * f, 6, 10, 13 + (i % 2) * 3, N.TEMAS[ctx.tema].bolas[i], rng, i % 2 === 0)).join('');
+    return `<svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:2;">${N.defsGlobais()}<g filter="url(#sombraGuirlanda)">${cam.fundo.join('')}${cam.meio.join('')}</g>${bolas}${cam.frente.join('')}${N.piscaPisca(10, W - 10, 8, 4, 60, rng, 0.35).svg}${N.lacoSvg(W / 2, 14, 104, N.TEMAS[ctx.tema].laco)}</svg>`;
   }
-  return `<svg class="an-enfeites" width="${W}" height="${H}" style="z-index:5;">${A.topoFestaSvg(W, rng, ctx.tema)}</svg>`;
+  return `<svg class="an-enfeites" width="${W}" height="${H}" style="z-index:1;">${A.topoFestaSvg(W, rng, ctx.tema)}</svg>`;
 }
 function bloco(top, bottom, conteudo, gap = 14, extra = '') {
   return `<div style="position:absolute; left:${M}px; right:${M}px; top:${top}px; ${bottom != null ? `bottom:${bottom}px;` : ''} display:flex; flex-direction:column; align-items:center; justify-content:center; gap:${gap}px; text-align:center; z-index:7; ${extra}">${conteudo}</div>`;
@@ -271,12 +385,35 @@ function bloco(top, bottom, conteudo, gap = 14, extra = '') {
 // caixa da linha; com entrelinha apertada o scrollHeight passa o
 // clientHeight e o encolherTitulo() (verificar-logo-texto.js) reduzia o
 // título até o mínimo de 28px — achado no 1º teste desta leva.
-const titulo = (txt, tam, maxLinhas = 2, id = true) => `<h1 class="titulo" ${id ? 'id="titulo"' : ''} data-max-linhas="${maxLinhas}" style="font-size:${tam}px; line-height:1.18;">${txt}</h1>`;
+const titulo = (txt, tam, maxLinhas = 2) => `<h1 class="titulo" id="titulo" data-max-linhas="${maxLinhas}" style="font-size:${tam}px; line-height:1.18;">${comCoracao(txt, tam)}</h1>`;
 
-// Cabeçalho comum dos slides "de conteúdo": título centralizado abaixo
-// da faixa da etiqueta/logo (y>=190, logo termina em 172).
-function cabecalho(ctx, s, tam = 56) {
-  return bloco(190, H - 330, `${titulo(s.titulo, tam)}${s.sub ? `<p class="sub" style="font-size:27px;">${s.sub}</p>` : ''}`, 8);
+// APOIO DO TEXTO — os 3 estilos alternam entre os slides (ctx.estilo vem
+// do gerador) pra não ficar tudo com a mesma caixa:
+//   caixa = placa 3D | papel = bilhete com durex, letra de mão | traco =
+//   pincelada embaixo do título (a legenda vai numa plaqueta 3D).
+function pincelada(ctx) {
+  const c = tk(ctx.tema).claro;
+  const g = `pin${Math.round(T.criarRng(ctx.semente)() * 1e6)}`;
+  const [a, b, d] = c ? ['#E9A58A', '#D0694A', '#B5502F'] : ['#F6E3B4', '#D4A547', '#9C7434'];
+  return `<svg viewBox="0 0 600 42" preserveAspectRatio="none"><defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="${b}"/><stop offset="0.4" stop-color="${a}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
+    <path d="M6,25 C90,10 210,8 330,12 C440,15 530,12 594,17 C560,21 500,21 470,23 C520,24 548,26 566,29 C430,26 300,27 190,31 C120,33 60,37 22,36 C40,31 60,30 74,28 C44,29 20,29 6,25 Z" fill="url(#${g})"/></svg>`;
+}
+function apoio(ctx, s, { tam = 56, linhas = 2, subTam = 28, estilo } = {}) {
+  const est = s.apoio || estilo || ctx.estilo || 'caixa';
+  if (est === 'papel') {
+    return `<div class="apoio ap-papel">${titulo(s.titulo, Math.round(tam * 1.2), linhas).replace('line-height:1.18', 'line-height:1.3; margin:-6px 0 -8px')}${s.sub ? `<p class="sub" style="font-size:${Math.round(subTam * 1.3)}px; line-height:1.15;">${s.sub}</p>` : ''}</div>`;
+  }
+  if (est === 'traco') {
+    return `<div class="apoio ap-traco"><div class="txt">${pincelada(ctx)}${titulo(s.titulo, tam, linhas)}</div>${s.sub ? `<div class="plaqueta"><p class="sub" style="font-size:${subTam - 1}px;">${s.sub}</p></div>` : ''}</div>`;
+  }
+  return `<div class="apoio painel ap-caixa">${titulo(s.titulo, tam, linhas)}${s.sub ? `<p class="sub" style="font-size:${subTam}px;">${s.sub}</p>` : ''}</div>`;
+}
+const legenda = (txt, tam = 28) => `<div class="plaqueta"><p class="sub" style="font-size:${tam}px;">${txt}</p></div>`;
+
+// Cabeçalho dos slides "de conteúdo": entre a etiqueta/logo e os quadros.
+function cabecalho(ctx, s, tam = 50) {
+  const duas = /<br>/.test(s.titulo);
+  return bloco(duas ? 178 : 190, H - 352, apoio(ctx, s, { tam: duas ? tam - 4 : tam + 4, subTam: 25 }), 0);
 }
 
 // ============================================================
@@ -286,29 +423,24 @@ function cabecalho(ctx, s, tam = 56) {
 // CAPA — funciona sozinha no grid: foto grande + título curto.
 function slideCapa(ctx, s) {
   const lay = s.layout || 'classica';
-  const comum = { foto: s.foto, posicao: s.pos, zoom: s.zoom, semCanto: true };
   if (lay === 'faixa') {
     return pagina(ctx, `
       ${etqTopo(ctx, s.chip)}
-      ${moldura(ctx, { ...comum, x: 110, y: 178, w: 860, h: 900, escala: 0.95, borda: 42 })}
-      <div class="faixa" style="top:1016px; height:128px; min-width:760px;">${titulo(s.titulo, 62, 1)}</div>
-      ${s.sub ? bloco(1180, M - 4, `<p class="sub" style="font-size:29px;">${s.sub}</p>`) : ''}
+      ${moldura(ctx, { foto: s.foto, x: 120, y: 190, w: 840, h: 842, borda: 42, semCanto: true })}
+      <div class="faixa" style="top:1000px; height:126px; min-width:760px;">${titulo(s.titulo, 60, 1)}</div>
+      ${s.sub ? bloco(1166, 56, legenda(s.sub, 30)) : ''}
       ${logo(ctx)}`);
   }
   if (lay === 'topo') {
-    // No Natal a guirlanda da moldura sobe ~180px e encostava na 2ª linha
-    // do título (achado na capa do 021): título sobe e moldura desce um pouco.
-    const natal = tk(ctx.tema).natal;
     return pagina(ctx, `
-      <div style="position:absolute; left:190px; right:190px; top:${natal ? 62 : 96}px; height:140px; display:flex; align-items:center; justify-content:center; z-index:7;">${titulo(s.titulo, 60)}</div>
-      ${moldura(ctx, { ...comum, x: 124, y: natal ? 400 : 356, w: 832, h: natal ? 876 : 920, escala: 0.95, borda: 42 })}
-      ${s.sub ? `<div style="position:absolute; left:0; right:0; top:252px; display:flex; justify-content:center; z-index:8;"><p class="sub" style="font-size:27px;">${s.sub}</p></div>` : ''}
-      ${logo(ctx, 112, M, 60)}`);
+      <div style="position:absolute; left:204px; right:204px; top:40px; height:216px; display:flex; align-items:center; justify-content:center; z-index:7;">${apoio(ctx, s, { tam: 58, subTam: 25 })}</div>
+      ${moldura(ctx, { foto: s.foto, x: 124, y: 296, w: 832, h: 982, borda: 42 })}
+      ${logo(ctx, 120, 64, 40)}`);
   }
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip)}
-    ${moldura(ctx, { ...comum, x: 140, y: 182, w: 800, h: 868, escala: 0.92, borda: 40 })}
-    ${bloco(1078, M - 6, `${titulo(s.titulo, 72)}${s.sub ? `<p class="sub" style="font-size:29px;">${s.sub}</p>` : ''}`, 10)}
+    ${moldura(ctx, { foto: s.foto, x: 140, y: 190, w: 800, h: 806, borda: 40 })}
+    ${bloco(1018, 44, apoio(ctx, s, { tam: 64, subTam: 29 }))}
     ${logo(ctx)}`);
 }
 
@@ -317,324 +449,347 @@ function slideVitrine(ctx, s) {
   const t = tk(ctx.tema);
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip)}
-    ${moldura(ctx, { foto: s.foto, posicao: s.pos, zoom: s.zoom, x: 150, y: 182, w: 780, h: 870, escala: 0.9, borda: 40, cantoEsquerdo: !!s.cantoEsquerdo })}
-    <div class="cartao" style="left:150px; right:150px; top:1092px; height:178px; z-index:7; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;">
+    ${moldura(ctx, { foto: s.foto, x: 140, y: 190, w: 800, h: 866, borda: 40 })}
+    <div class="cartao" style="left:140px; right:140px; top:1096px; height:178px; z-index:7; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;">
       <h2 class="titulo" style="font-size:48px; line-height:1.08; text-shadow:none;">${esc(s.nome)}</h2>
-      <span class="txt-rot" style="font-size:24px; display:inline-flex; align-items:center; gap:10px;">${ESTRELA(t.ouro)}${esc(s.frase)}</span>
+      <span class="txt-rot" style="font-size:25px; display:inline-flex; align-items:center; gap:10px;">${ESTRELA(t.ouro)}${esc(s.frase)}</span>
     </div>
     ${logo(ctx)}`, 40);
 }
 
-// DETALHE EM ZOOM — quadro à esquerda, lupa dourada ampliando o ponto
-// exato (s.foco = [fx, fy] em fração da foto) + linha-guia + cartão.
+// Recorte da lupa: centra em foco [fx,fy] mostrando `rw` da largura da foto.
+function lente(ctx, foto, foco, rw, x, y, D, aro = 14) {
+  const [Wn, Hn] = ctx.dims(foto);
+  const Di = D - 2 * aro;
+  const bgW = Di / rw; const bgH = (bgW * Hn) / Wn;
+  const rh = Di / bgH;
+  const pos = (f, r) => Math.max(0, Math.min(100, ((f - r / 2) / (1 - r)) * 100));
+  const nome = foto.split(/[\\/]/).pop();
+  return `<div class="lente" style="left:${x}px; top:${y}px; width:${D}px; height:${D}px; padding:${aro}px;"><div class="lente-foto" data-foto="${nome}" style="background-image:url('${ctx.uri(foto)}'); background-size:${bgW.toFixed(0)}px ${bgH.toFixed(0)}px; background-position:${pos(foco[0], rw).toFixed(1)}% ${pos(foco[1], rh).toFixed(1)}%;"></div></div>`;
+}
+
+// DETALHE EM ZOOM — quadro à esquerda + lupa dourada. A lupa pode usar
+// OUTRA foto da mesma peça (s.fotoLente), ex.: close da assinatura; nesse
+// caso s.marca diz onde o detalhe está na foto do quadro (ou nada).
 function slideZoom(ctx, s) {
   const t = tk(ctx.tema);
-  const [Wn, Hn] = ctx.dims(s.foto);
   const borda = 30;
-  const fx0 = 72; const fy0 = 196; const fw = 560; const fh = 850;
-  const bw = fw - 2 * borda; const bh = fh - 2 * borda;
-  const [px, py] = (s.pos || '50% 50%').split(' ').map((v) => parseFloat(v) / 100);
-  const sc = Math.max(bw / Wn, bh / Hn);
-  const Ws = Wn * sc; const Hs = Hn * sc;
-  const ox = (bw - Ws) * px; const oy = (bh - Hs) * py;
-  const [fx, fy] = s.foco;
-  const ptX = fx0 + borda + ox + fx * Ws;
-  const ptY = fy0 + borda + oy + fy * Hs;
-  // lupa: a região mostrada tem largura = rw da foto inteira
-  const D = 380; const Di = D - 28;
-  const lx = 640; const ly = 214;
-  const rw = s.lenteFracao || 0.26;
-  const bgW = Di / rw; const bgH = bgW * Hn / Wn;
-  const rh = Di / bgH;
-  const clamp = (v) => Math.max(0, Math.min(100, v));
-  const bx = clamp(((fx - rw / 2) / (1 - rw)) * 100);
-  const by = clamp(((fy - rh / 2) / (1 - rh)) * 100);
-  const cx = lx + D / 2; const cy = ly + D / 2;
-  const ang = Math.atan2(ptY - cy, ptX - cx);
-  const ex = cx + Math.cos(ang) * (D / 2); const ey = cy + Math.sin(ang) * (D / 2);
+  const q = { x: 60, y: 200, w: 560, h: 830 };
+  const bw = q.w - 2 * borda; const bh = q.h - 2 * borda;
+  const [Wn, Hn] = ctx.dims(s.foto);
+  const enq = E.enquadrar({ bw, bh, W: Wn, H: Hn, caixa: E.caixaDa(s.foto).caixa, ocupa: 0.86 });
+  const marca = s.marca || (s.fotoLente ? null : s.foco);
+  const lx = 648; const ly = 206; const D = 384;
+  let guia = '';
+  if (marca) {
+    const px = q.x + borda + enq.x + marca[0] * Wn * enq.s; const py = q.y + borda + enq.y + marca[1] * Hn * enq.s;
+    const cx = lx + D / 2; const cy = ly + D / 2;
+    const a = Math.atan2(py - cy, px - cx);
+    const ex = cx + Math.cos(a) * (D / 2); const ey = cy + Math.sin(a) * (D / 2);
+    const sx = px - Math.cos(a) * 34; const sy = py - Math.sin(a) * 34;
+    guia = `<svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:5; overflow:visible;">
+      <line x1="${sx.toFixed(0)}" y1="${sy.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}" stroke="${t.claro ? '#A97C34' : '#F4DDA6'}" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/>
+      <circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="34" fill="none" stroke="#7A5A2A" stroke-width="8"/><circle cx="${px.toFixed(0)}" cy="${py.toFixed(0)}" r="34" fill="none" stroke="#F6E3B4" stroke-width="5"/></svg>`;
+  }
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip || 'Detalhe de perto')}
-    ${moldura(ctx, { foto: s.foto, posicao: s.pos, x: fx0, y: fy0, w: fw, h: fh, escala: 0.62, borda, semCanto: true, posBolas: [0.16, 0.84], confete: false, fogos: false })}
-    <svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:5; overflow:visible;">
-      <line x1="${ptX.toFixed(0)}" y1="${ptY.toFixed(0)}" x2="${ex.toFixed(0)}" y2="${ey.toFixed(0)}" stroke="${t.claro ? '#A97C34' : '#F4DDA6'}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
-      <circle cx="${ptX.toFixed(0)}" cy="${ptY.toFixed(0)}" r="34" fill="none" stroke="#F6E3B4" stroke-width="5"/>
-      <circle cx="${ptX.toFixed(0)}" cy="${ptY.toFixed(0)}" r="34" fill="none" stroke="#7A5A2A" stroke-width="1.5"/>
-    </svg>
-    <div class="lente" style="left:${lx}px; top:${ly}px; width:${D}px; height:${D}px;"><div class="lente-foto" style="background-image:url('${ctx.uri(s.foto)}'); background-size:${bgW.toFixed(0)}px ${bgH.toFixed(0)}px; background-position:${bx.toFixed(1)}% ${by.toFixed(1)}%;"></div></div>
-    <div class="cartao" style="left:620px; width:388px; top:640px; padding:30px 30px 32px; z-index:7; display:flex; flex-direction:column; gap:12px;">
-      <span class="txt-forte" style="font-size:36px;">${esc(s.rotulo)}</span>
-      <span class="txt-corpo" style="font-size:25px;">${esc(s.texto)}</span>
+    ${moldura(ctx, { foto: s.foto, ...q, borda, ocupa: 0.86, confete: false, fogos: false })}
+    ${guia}
+    ${lente(ctx, s.fotoLente || s.foto, s.foco, s.lenteFracao || 0.26, lx, ly, D)}
+    <div class="cartao" style="left:652px; width:372px; top:${ly + D + 50}px; min-height:250px; padding:30px 30px 32px; z-index:7; display:flex; flex-direction:column; justify-content:center; gap:14px;">
+      <span class="txt-forte" style="font-size:39px;">${esc(s.rotulo)}</span>
+      <span class="txt-corpo" style="font-size:27px;">${esc(s.texto)}</span>
     </div>
-    ${bloco(1080, M - 6, `${titulo(s.titulo, 52)}${s.sub ? `<p class="sub" style="font-size:27px;">${s.sub}</p>` : ''}`, 8)}
+    ${bloco(1052, 48, apoio(ctx, s, { tam: 50, subTam: 27 }))}
     ${logo(ctx)}`, 35);
+}
+
+// MACRO — uma lupa gigante só com o detalhe (pra peça com poucas fotos).
+function slideMacro(ctx, s) {
+  return pagina(ctx, `
+    ${etqTopo(ctx, s.chip || 'Bem de perto')}
+    ${lente(ctx, s.foto, s.foco, s.lenteFracao || 0.5, 160, 210, 760, 26)}
+    ${bloco(1010, 54, apoio(ctx, s, { tam: 58, subTam: 29 }))}
+    ${logo(ctx)}`, 40);
 }
 
 // PRA QUEM É ESSE PRESENTE — quadro alto à esquerda + 3 cartões.
 function slidePraQuem(ctx, s) {
   const cards = s.itens.map((it, i) => `
-    <div class="cartao" style="left:548px; width:460px; top:${382 + i * 286}px; height:260px; padding:26px 28px; z-index:7; display:flex; gap:22px; align-items:center;">
-      <div class="med-ic" style="width:78px; height:78px;">${icone(it.icone, 36, '#FFF8EE')}</div>
+    <div class="cartao" style="left:574px; width:446px; top:${392 + i * 298}px; height:270px; padding:24px 26px; z-index:7; display:flex; gap:22px; align-items:center;">
+      <div class="med-ic" style="width:80px; height:80px;">${icone(it.icone, 38, '#FFF8EE')}</div>
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <span class="txt-forte" style="font-size:35px;">${esc(it.para)}</span>
-        <span class="txt-corpo" style="font-size:24px;">${esc(it.texto)}</span>
+        <span class="txt-forte" style="font-size:40px;">${esc(it.para)}</span>
+        <span class="txt-corpo" style="font-size:29px;">${esc(it.texto)}</span>
       </div>
     </div>`).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip || 'Pra quem é')}
     ${cabecalho(ctx, s)}
-    ${moldura(ctx, { foto: s.foto, posicao: s.pos, zoom: s.zoom, x: 72, y: 382, w: 444, h: 888, escala: 0.55, borda: 26, semCanto: true, posBolas: [0.18, 0.82], confete: false })}
+    ${moldura(ctx, { foto: s.foto, x: 60, y: 392, w: 482, h: 872, borda: 28, ocupa: 0.86, confete: false, escala: 0.6 })}
     ${cards}
     ${logo(ctx)}`, 30);
 }
 
-// 3 JEITOS (de usar / de presentear / onde fica lindo) — faixa de foto
-// larga + 3 cartões lado a lado. Ícone, não número: não é sequência.
+// 3 JEITOS (de usar / de presentear / onde fica lindo) — foto + 3 cartões
+// lado a lado. Ícone, não número: não é sequência.
 function slideTresJeitos(ctx, s) {
-  // No Natal a guirlanda sobe ~140px acima da moldura e cobria o título
-  // (achado na revisão: 024, 025, 028, 030, 032). Lá o título sobe um
-  // pouco e a moldura desce; no Ano Novo o enfeite é baixo e fica como era.
-  const natal = tk(ctx.tema).natal;
   const cards = s.itens.map((it, i) => `
-    <div class="cartao" style="left:${M + i * 320}px; width:296px; top:948px; height:322px; padding:58px 22px 24px; z-index:7; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;">
-      <span class="txt-forte" style="font-size:33px;">${esc(it.titulo)}</span>
-      <span class="txt-corpo" style="font-size:23px;">${esc(it.texto)}</span>
+    <div class="cartao" style="left:${60 + i * 328}px; width:304px; top:1006px; height:256px; padding:56px 20px 22px; z-index:7; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;">
+      <span class="txt-forte" style="font-size:35px;">${esc(it.titulo)}</span>
+      <span class="txt-corpo" style="font-size:28px;">${esc(it.texto)}</span>
     </div>
-    <div class="med-ic" style="position:absolute; z-index:8; left:${M + i * 320 + 148 - 40}px; top:906px; width:80px; height:80px;">${icone(it.icone, 36, '#FFF8EE')}</div>`).join('');
+    <div class="med-ic" style="position:absolute; z-index:8; left:${60 + i * 328 + 152 - 40}px; top:962px; width:80px; height:80px;">${icone(it.icone, 36, '#FFF8EE')}</div>`).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip)}
-    ${bloco(natal ? 168 : 196, natal ? H - 262 : H - 300, titulo(s.titulo, 56, 1), 8)}
-    ${moldura(ctx, { foto: s.foto, posicao: s.pos, zoom: s.zoom, x: 150, y: natal ? 418 : 340, w: 780, h: natal ? 466 : 540, escala: 0.75, borda: 30, semCanto: true, posBolas: [0.12, 0.88], confete: false })}
+    ${bloco(186, H - 328, apoio(ctx, s, { tam: 54, linhas: 1 }))}
+    ${moldura(ctx, { foto: s.foto, x: 200, y: 360, w: 680, h: 576, borda: 32, confete: false, escala: 0.7 })}
     ${cards}
     ${logo(ctx)}`, 30);
 }
 
 // COMBINA COM — 2 peças lado a lado + medalhão "+" no meio.
 function slideCombina(ctx, s) {
+  const alt = s.rodape ? 640 : 690;
   const caixas = s.itens.map((it, i) => {
-    const x = i === 0 ? M : W - M - 432;
-    return `${moldura(ctx, { foto: it.foto, posicao: it.pos, zoom: it.zoom, x, y: 372, w: 432, h: 640, escala: 0.5, borda: 24, semCanto: true, posBolas: [0.16, 0.84], confete: false, fogos: false })}
-      <div style="position:absolute; left:${x}px; width:432px; top:1046px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; z-index:7;">
-        <span class="txt-forte" style="font-size:38px;">${esc(it.nome)}</span>
+    const x = i === 0 ? 60 : W - 60 - 448;
+    return `${moldura(ctx, { foto: it.foto, x, y: 392, w: 448, h: alt, borda: 26, ocupa: 0.84, confete: false, fogos: false, semCanto: i === 0 })}
+      <div class="cartao" style="left:${x}px; width:448px; top:${392 + alt + 28}px; height:${s.rodape ? 118 : 148}px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; z-index:7; padding:0 14px;">
+        <span class="txt-forte" style="font-size:34px;">${esc(it.nome)}</span>
         <span class="txt-corpo" style="font-size:24px;">${esc(it.texto)}</span>
       </div>`;
   }).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip || 'Combina com')}
-    ${cabecalho(ctx, s, 54)}
+    ${cabecalho(ctx, s)}
     ${caixas}
-    <div class="num-3d" style="position:absolute; z-index:9; left:${540 - 50}px; top:640px; width:100px; height:100px; font-size:64px; font-style:normal;">+</div>
-    ${s.rodape ? `<div style="position:absolute; left:0; right:0; top:1214px; display:flex; justify-content:center; z-index:7;"><span class="fita">${ESTRELA('#7A2C1C')}${esc(s.rodape)}</span></div>` : ''}
+    <div class="num-3d" style="position:absolute; z-index:9; left:${540 - 39}px; top:${392 + alt / 2 - 39}px; width:78px; height:78px; font-size:52px; font-style:normal;">+</div>
+    ${s.rodape ? `<div style="position:absolute; left:0; right:0; top:1216px; display:flex; justify-content:center; z-index:7;"><span class="fita">${ESTRELA('#7A2C1C')}${esc(s.rodape)}</span></div>` : ''}
     ${logo(ctx)}`, 30);
 }
 
-// CHECKLIST — caixinhas 3D marcadas + foto à direita.
+// CHECKLIST — cartões com caixinha 3D marcada + foto à direita.
 function slideChecklist(ctx, s) {
   const itens = s.itens.map((txt, i) => `
-    <div style="position:absolute; left:${M}px; width:450px; top:${388 + i * 150}px; display:flex; gap:22px; align-items:center; z-index:7;">
-      <div class="med-ic" style="width:62px; height:62px; border-radius:16px;">${icone('check', 34, '#FFF8EE', 3)}</div>
-      <span class="txt-corpo" style="font-size:29px; color:${tk(ctx.tema).texto}; font-weight:500;">${txt}</span>
+    <div class="cartao" style="left:60px; width:500px; top:${392 + i * 192}px; height:168px; display:flex; gap:22px; align-items:center; padding:0 26px; z-index:7;">
+      <div class="med-ic" style="width:64px; height:64px; border-radius:16px;">${icone('check', 36, '#FFF8EE', 3)}</div>
+      <span class="txt-corpo" style="font-size:30px; color:${tk(ctx.tema).texto}; font-weight:500;">${txt}</span>
     </div>`).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip || 'Checklist')}
-    ${cabecalho(ctx, s, 54)}
+    ${cabecalho(ctx, s)}
     ${itens}
-    ${moldura(ctx, { foto: s.foto, posicao: s.pos, zoom: s.zoom, x: 606, y: 384, w: 402, h: 760, escala: 0.5, borda: 24, semCanto: true, posBolas: [0.18, 0.82], confete: false })}
-    ${s.rodape ? bloco(1180, M - 10, `<p class="sub" style="font-size:28px;">${s.rodape}</p>`) : ''}
+    ${moldura(ctx, { foto: s.foto, x: 588, y: 392, w: 432, h: 744, borda: 26, ocupa: 0.86, confete: false, escala: 0.6 })}
+    ${s.rodape ? bloco(1166, 50, legenda(s.rodape)) : ''}
     ${logo(ctx)}`, 30);
 }
 
 // FICHA DA PEÇA — o "porquê é especial", em linhas rótulo/valor.
 function slideFicha(ctx, s) {
   const linhas = s.linhas.map(([rot, val], i) => `
-    <div style="display:flex; align-items:baseline; gap:24px; padding:16px 0; ${i ? `border-top:1.5px dashed ${tk(ctx.tema).claro ? 'rgba(169,124,52,0.45)' : 'rgba(231,205,152,0.35)'};` : ''}">
-      <span class="txt-rot" style="font-size:24px; width:210px; flex:none;">${esc(rot)}</span>
+    <div style="display:flex; align-items:baseline; gap:24px; padding:15px 0; ${i ? `border-top:1.5px dashed ${tk(ctx.tema).claro ? 'rgba(169,124,52,0.45)' : 'rgba(231,205,152,0.35)'};` : ''}">
+      <span class="txt-rot" style="font-size:25px; width:210px; flex:none;">${esc(rot)}</span>
       <span class="txt-forte" style="font-size:31px; font-style:normal; font-weight:500;">${esc(val)}</span>
     </div>`).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip || 'Ficha da peça')}
-    ${moldura(ctx, { foto: s.foto, posicao: s.pos, zoom: s.zoom, x: 206, y: 186, w: 668, h: 640, escala: 0.78, borda: 32, semCanto: true })}
-    <div class="cartao" style="left:${M}px; right:${M}px; top:${868}px; padding:22px 44px; z-index:7;">
-      <h2 class="titulo" style="font-size:44px; line-height:1.1; text-shadow:none; padding:6px 0 10px;">${esc(s.titulo)}</h2>
+    ${moldura(ctx, { foto: s.foto, x: 200, y: 190, w: 680, h: 672, borda: 36 })}
+    <div class="cartao" style="left:${M}px; right:${M}px; top:898px; padding:18px 44px; z-index:7;">
+      <h2 class="titulo" style="font-size:44px; line-height:1.1; text-shadow:none; padding:6px 0 8px;">${esc(s.titulo)}</h2>
       ${linhas}
     </div>
     ${logo(ctx)}`, 30);
 }
 
-// PASSOS (sequência de verdade → número): processo em 3 etapas com
-// ícone, ao lado de uma foto alta.
+// ETAPA (bastidor, uma por slide) — post 018.
+function slideEtapa(ctx, s) {
+  return pagina(ctx, `
+    ${etqTopo(ctx, s.chip)}
+    ${moldura(ctx, { foto: s.foto, x: 140, y: 190, w: 800, h: 826, borda: 40, semCanto: true })}
+    <span class="num-3d" style="position:absolute; z-index:9; left:486px; top:988px; width:108px; height:108px; font-size:60px;">${s.numero}</span>
+    <div class="cartao" style="left:100px; right:100px; top:1052px; height:228px; padding:50px 40px 14px; z-index:7; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center;">
+      ${titulo(s.titulo, 50, 1)}<p class="sub" style="font-size:28px;">${s.texto}</p>
+    </div>
+    ${logo(ctx)}`, 40);
+}
+
+// PASSOS (sequência de verdade → número): processo em 3 etapas.
 function slidePassos(ctx, s) {
-  const t = tk(ctx.tema);
   const passos = s.itens.map((it, i) => `
-    <div style="position:absolute; left:${M}px; width:520px; top:${390 + i * 280}px; display:flex; gap:24px; z-index:7;">
-      <div style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+    <div class="cartao" style="left:60px; width:540px; top:${392 + i * 298}px; height:270px; padding:22px 28px; display:flex; gap:24px; align-items:center; z-index:7;">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:18px;">
         <span class="num-3d" style="width:72px; height:72px; font-size:40px;">${i + 1}</span>
         <div class="med-ic" style="width:56px; height:56px;">${icone(it.icone, 28, '#FFF8EE')}</div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:10px; padding-top:8px;">
-        <span class="txt-forte" style="font-size:38px;">${esc(it.titulo)}</span>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <span class="txt-forte" style="font-size:37px;">${esc(it.titulo)}</span>
         <span class="txt-corpo" style="font-size:25px;">${esc(it.texto)}</span>
       </div>
     </div>`).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip)}
-    ${cabecalho(ctx, s, 54)}
-    <div style="position:absolute; left:${M + 35}px; top:470px; width:3px; height:600px; background:linear-gradient(${t.ouro}, rgba(0,0,0,0)); z-index:6; opacity:0.6;"></div>
+    ${cabecalho(ctx, s)}
     ${passos}
-    ${moldura(ctx, { foto: s.foto, posicao: s.pos, zoom: s.zoom, x: 616, y: 390, w: 392, h: 860, escala: 0.5, borda: 24, semCanto: true, confete: false })}
+    ${moldura(ctx, { foto: s.foto, x: 630, y: 392, w: 390, h: 872, borda: 26, ocupa: 0.88, confete: false, escala: 0.6 })}
     ${logo(ctx)}`, 30);
 }
 
 // ANTES/DEPOIS DA LUZ — 2 fotos altas com rótulo em fita.
 function slideAntesDepois(ctx, s) {
   const caixas = s.itens.map((it, i) => {
-    const x = i === 0 ? M : W - M - 444;
-    return `${moldura(ctx, { foto: it.foto, posicao: it.pos, zoom: it.zoom, x, y: 368, w: 444, h: 760, escala: 0.5, borda: 24, semCanto: true, posBolas: [0.18, 0.82] })}
-      <div style="position:absolute; left:${x}px; width:444px; top:1100px; display:flex; justify-content:center; z-index:8;"><span class="fita">${icone(it.icone, 26, '#7A2C1C', 2.2)}${esc(it.rotulo)}</span></div>`;
+    const x = i === 0 ? 60 : W - 60 - 462;
+    return `${moldura(ctx, { foto: it.foto, x, y: 392, w: 462, h: 700, borda: 26, ocupa: 0.86, semCanto: true })}
+      <div style="position:absolute; left:${x}px; width:462px; top:1072px; display:flex; justify-content:center; z-index:8;"><span class="fita">${icone(it.icone, 28, '#7A2C1C', 2.2)}${esc(it.rotulo)}</span></div>`;
   }).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip)}
-    ${cabecalho(ctx, s, 54)}
+    ${cabecalho(ctx, s)}
     ${caixas}
-    ${s.rodape ? bloco(1186, M - 14, `<p class="sub" style="font-size:27px;">${s.rodape}</p>`) : ''}
+    ${s.rodape ? bloco(1166, 50, legenda(s.rodape)) : ''}
     ${logo(ctx)}`, 35);
 }
 
-// MOSAICO — 3, 4 ou 6 peças em molduras pequenas; numeradas só quando o
-// número tem função (ex.: "comenta o número da sua favorita").
+// MOSAICO — 3, 4 ou 6 peças; numeradas só quando o número tem função.
 function slideMosaico(ctx, s) {
   const n = s.itens.length;
   const cols = n === 4 ? 2 : 3;
   const linhas = Math.ceil(n / cols);
-  const gap = 30;
-  const cw = (W - 2 * M - gap * (cols - 1)) / cols;
-  const altDisp = (s.rodape ? 1180 : 1270) - 360;
-  const rot = 56;
-  // altura da moldura limitada a 1,25x a largura: com 3 itens numa linha
-  // só, a célula virava uma tira altíssima e o "cover" cortava o topo da
-  // peça (achado no 037). A grade sobra centralizada na vertical.
-  const fh = Math.min((altDisp - gap * (linhas - 1)) / linhas - rot, cw * 1.25);
+  const gap = 26;
+  const cw = cols === 2 ? 440 : (W - 2 * 60 - gap * 2) / 3;
+  const x0 = (W - (cw * cols + gap * (cols - 1))) / 2;
+  const fimY = s.rodape ? 1176 : 1276;
+  const rot = 74; // plaqueta do nome
+  const fh = Math.min((fimY - 372 - gap * (linhas - 1)) / linhas - rot, cw * 2.1);
   const ch = fh + rot;
-  const topo = 360 + Math.max(0, (altDisp - (ch * linhas + gap * (linhas - 1))) / 2);
+  const topo = 372 + Math.max(0, (fimY - 372 - (ch * linhas + gap * (linhas - 1))) / 2);
   const caixas = s.itens.map((it, i) => {
-    const c = i % cols; const l = Math.floor(i / cols);
-    const x = M + c * (cw + gap); const y = topo + l * (ch + gap);
-    return `${moldS(ctx, x, y, cw, fh, it.foto, it.pos, it.zoom)}
-      ${s.numerado ? `<span class="num-3d" style="position:absolute; z-index:8; left:${x - 12}px; top:${y - 14}px; width:64px; height:64px; font-size:34px;">${i + 1}</span>` : ''}
-      <div style="position:absolute; left:${x}px; width:${cw}px; top:${y + fh + 12}px; display:flex; justify-content:center; text-align:center; z-index:7;"><span class="txt-forte" style="font-size:${cols === 2 ? 32 : 27}px;">${esc(it.nome)}</span></div>`;
+    const x = x0 + (i % cols) * (cw + gap); const y = topo + Math.floor(i / cols) * (ch + gap);
+    return `${moldS(ctx, x, y, cw, fh, it.foto)}
+      ${s.numerado ? `<span class="num-3d" style="position:absolute; z-index:8; left:${x - 24}px; top:${y - 26}px; width:62px; height:62px; font-size:33px;">${i + 1}</span>` : ''}
+      <div style="position:absolute; left:${x}px; width:${cw}px; top:${y + fh + 12}px; display:flex; justify-content:center; text-align:center; z-index:7;"><span class="plaqueta txt-forte" style="font-size:${cols === 2 ? 31 : 26}px; padding:9px ${cols === 2 ? 24 : 12}px 10px; white-space:nowrap;">${esc(it.nome)}</span></div>`;
   }).join('');
   return pagina(ctx, `
     ${enfeiteTopo(ctx)}
     ${etqTopo(ctx, s.chip)}
-    ${cabecalho(ctx, s, 54)}
+    ${cabecalho(ctx, s)}
     ${caixas}
-    ${s.rodape ? bloco(1196, M - 14, `<p class="sub" style="font-size:28px;">${s.rodape}</p>`) : ''}
+    ${s.rodape ? bloco(1192, 46, legenda(s.rodape)) : ''}
     ${logo(ctx)}`, 30);
 }
 
-// COROA DE PINHEIRO (contagem/mensagem de Natal): galhos ao longo de um
-// círculo, bolas e o laço embaixo — o mesmo desenho do quadro natalino.
-function coroaSvg(ctx, cx, cy, r) {
+// COROA FINA em volta de um aro dourado: só um anel estreito de pinheiro
+// (encobre a borda do aro, não o centro) e um laço pequeno embaixo.
+function coroaSvg(ctx, cx, cy, r, laco = 120) {
   const rng = T.criarRng(`coroa-${ctx.semente}`);
-  const camadas = { fundo: [], meio: [], frente: [] };
-  const n = Math.round((2 * Math.PI * r) / 15);
-  for (const [cam, dr, comp] of [['fundo', 14, 92], ['meio', 0, 84], ['frente', -12, 70]]) {
-    for (let i = 0; i < n; i += 1) {
-      const a = (i / n) * Math.PI * 2 + rng() * 0.08;
-      const x = cx + Math.cos(a) * (r + dr); const y = cy + Math.sin(a) * (r + dr);
-      const tang = (a * 180) / Math.PI + 90 + (rng() - 0.5) * 70 + (rng() < 0.5 ? 180 : 0);
-      camadas[cam].push(N.galhoSvg(x, y, comp * (0.75 + rng() * 0.4), tang, rng, 0.78, cam));
-    }
+  const cam = { fundo: [], meio: [], frente: [] };
+  const n = Math.round((2 * Math.PI * r) / 11);
+  for (let i = 0; i < n; i += 1) {
+    const a = (i / n) * Math.PI * 2;
+    const c = ['fundo', 'meio', 'frente'][i % 3];
+    const rr = r + (rng() - 0.5) * 12;
+    cam[c].push(N.galhoSvg(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 42 + rng() * 18, (a * 180) / Math.PI + 90 + (rng() - 0.5) * 46, rng, 0.46, c));
   }
   const cores = N.TEMAS[ctx.tema].bolas;
-  const bolas = [0.15, 0.32, 0.55, 0.7, 0.88].map((f, i) => {
-    const a = -Math.PI / 2 + f * Math.PI * 2 * 0.86 + 0.42;
-    return N.bolaSvg(cx + Math.cos(a) * r, cy + Math.sin(a) * r - 26, 0, 24 + (i % 2) * 6, cores[i % cores.length], rng, i % 2 === 0);
+  const bolas = [0.09, 0.2, 0.31, 0.69, 0.8, 0.91].map((f, i) => {
+    const a = -Math.PI / 2 + f * Math.PI * 2;
+    return N.bolaSvg(cx + Math.cos(a) * r, cy + Math.sin(a) * r - 18, 0, 15 + (i % 2) * 4, cores[i % cores.length], rng, i % 2 === 0);
   }).join('');
-  return `${N.defsGlobais()}<g filter="url(#sombraGuirlanda)">${camadas.fundo.join('')}${camadas.meio.join('')}</g>${bolas}<g filter="url(#sombraGuirlanda)">${camadas.frente.join('')}</g>${N.lacoSvg(cx, cy + r + 4, 230, N.TEMAS[ctx.tema].laco)}`;
+  return `<svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:5; overflow:visible;">${N.defsGlobais()}<g filter="url(#sombraPeq)">${cam.fundo.join('')}${cam.meio.join('')}</g>${cam.frente.join('')}${bolas}${N.lacoSvg(cx, cy + r, laco, N.TEMAS[ctx.tema].laco)}</svg>`;
+}
+// Medalhão gigante 3D: aro dourado + foto (ou ilustração) dentro.
+function medalhaoGrande(ctx, cx, cy, D, foto) {
+  const aro = 30; const R = D / 2; const di = D - 2 * aro;
+  const miolo = foto
+    ? janela(ctx, foto, cx - R + aro, cy - R + aro, di, di, { redondo: true, ocupa: 0.68, z: 4 })
+    : `<div style="position:absolute; z-index:4; left:${cx - R + aro}px; top:${cy - R + aro}px; width:${di}px; height:${di}px; border-radius:50%; overflow:hidden; background:#FBF6EF; box-shadow:inset 0 8px 20px rgba(0,0,0,0.4);"><img src="${ctx.rostoUri}" alt="Ilustração da Anasor Sobreira" style="width:100%; height:100%; object-fit:cover;"></div>`;
+  return `<div class="aro" style="left:${cx - R}px; top:${cy - R}px; width:${D}px; height:${D}px; z-index:3;"></div>${miolo}`;
 }
 
-// CONTAGEM REGRESSIVA — número em folha de ouro dentro da coroa + 3 fotos.
+// CONTAGEM REGRESSIVA — número em folha de ouro no medalhão + 3 fotos.
 function slideContagem(ctx, s) {
-  const cx = 540; const cy = 420; const r = 180;
-  const fotos = s.fotos.map((f, i) => moldS(ctx, M + i * 322, 1040, 292, 236, f.foto, f.pos, f.zoom)).join('');
+  const cx = 540; const cy = 372; const D = 400;
+  const fotos = s.fotos.map((f, i) => moldS(ctx, 60 + i * 328, 900, 304, 366, f.foto)).join('');
+  const c = tk(ctx.tema).claro;
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip)}
-    <svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:4; overflow:visible;">${coroaSvg(ctx, cx, cy, r)}</svg>
-    <div style="position:absolute; left:${cx - 150}px; top:${cy - 170}px; width:300px; height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:6;">
-      <span class="numero-foil" style="font-size:250px;">${esc(s.numero)}</span>
-    </div>
-    <div style="position:absolute; left:0; right:0; top:${cy + 92}px; display:flex; justify-content:center; z-index:6;"><span class="eyebrow" style="font-size:25px;">${esc(s.rotulo)}</span></div>
-    ${bloco(820, H - 1010, `${titulo(s.titulo, 56)}<p class="sub" style="font-size:28px;">${s.sub}</p>`, 10)}
+    <div class="aro" style="left:${cx - D / 2}px; top:${cy - D / 2}px; width:${D}px; height:${D}px; z-index:3;"></div>
+    <div style="position:absolute; z-index:4; left:${cx - D / 2 + 30}px; top:${cy - D / 2 + 30}px; width:${D - 60}px; height:${D - 60}px; border-radius:50%; background:${c ? 'radial-gradient(circle at 35% 28%, #FFFFFF, #F3E6D0 75%)' : 'radial-gradient(circle at 35% 28%, #5A3822, #1C120A 78%)'}; box-shadow:inset 0 10px 24px rgba(0,0,0,0.5);"></div>
+    ${coroaSvg(ctx, cx, cy, D / 2 + 2, 110)}
+    <div style="position:absolute; left:${cx - 150}px; top:${cy - 168}px; width:300px; height:270px; display:flex; align-items:center; justify-content:center; z-index:6;"><span class="numero-foil" style="font-size:250px;">${esc(s.numero)}</span></div>
+    <div style="position:absolute; left:0; right:0; top:${cy + 92}px; display:flex; justify-content:center; z-index:6;"><span class="fita" style="font-size:24px; padding:8px 22px;">${esc(s.rotulo)}</span></div>
+    ${bloco(640, H - 884, apoio(ctx, s, { tam: 48, subTam: 27 }))}
     ${fotos}
     ${logo(ctx)}`, 40);
 }
 
-// MENSAGEM — slide de afeto (véspera, Natal, Ano Novo). Ornamento:
-// 'coroa' (com a ilustração da Anasor ou uma foto de peça no meio) ou
-// 'ano' (número do ano em folha de ouro com fogos).
+// MENSAGEM — slide de afeto. O texto inteiro é um BILHETE da artesã
+// (papel, durex e letra de mão). Ornamento: 'medalhao' (círculo 3D grande
+// com peça ou ilustração) ou 'ano' (número em folha de ouro com fogos).
 function slideMensagem(ctx, s) {
   const t = tk(ctx.tema);
-  let orn = '';
-  if (s.ornamento === 'coroa') {
-    const cx = 540; const cy = 400; const r = 170;
-    const miolo = s.fotoCentro
-      ? `<div style="position:absolute; left:${cx - 128}px; top:${cy - 128}px; width:256px; height:256px; border-radius:50%; overflow:hidden; z-index:4; box-shadow: 0 0 0 8px #E8C27A, 0 14px 30px rgba(0,0,0,0.5);" class="foto-peca"><img src="${ctx.uri(s.fotoCentro)}" alt="" style="width:100%; height:100%; object-fit:cover; object-position:${s.posCentro || '50% 50%'}; transform:scale(${s.zoomCentro || 1}); transform-origin:${s.posCentro || '50% 50%'};"></div>`
-      : `<div style="position:absolute; left:${cx - 125}px; top:${cy - 125}px; z-index:4;">${rosto(ctx, 250)}</div>`;
-    orn = `${miolo}<svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:5; overflow:visible;">${coroaSvg(ctx, cx, cy, r)}</svg>`;
+  let orn = ''; let topoTxt = 640;
+  if (s.ornamento === 'medalhao') {
+    const D = s.diametro || 560; const cy = 78 + D / 2;
+    orn = `${medalhaoGrande(ctx, 540, cy, D, s.foto)}${t.natal ? coroaSvg(ctx, 540, cy, D / 2 + 4, 124) : ''}`;
+    topoTxt = cy + D / 2 + 72;
   } else {
     const rng = T.criarRng(`ano-${ctx.semente}`);
     const cor = t.claro ? '#C9A35A' : '#F3DDA8';
     orn = `<svg width="${W}" height="${H}" style="position:absolute; left:0; top:0; z-index:3;">${A.defsAn()}${A.fogosSvg(260, 300, 170, rng, cor, 0.85)}${A.fogosSvg(830, 250, 140, rng, cor, 0.75)}${A.fogosSvg(560, 150, 80, rng, cor, 0.6)}${A.confeteSvg(60, 120, W - 60, 620, rng, 40)}</svg>
-      <div style="position:absolute; left:0; right:0; top:250px; display:flex; justify-content:center; z-index:6;"><span class="numero-foil" style="font-size:270px;">${esc(s.ano)}</span></div>`;
+      <div style="position:absolute; left:0; right:0; top:250px; display:flex; justify-content:center; z-index:6;"><span class="numero-foil" style="font-size:290px;">${esc(s.ano)}</span></div>`;
   }
+  const bilhete = `<div class="apoio ap-papel" style="padding:44px 64px 36px; gap:10px; max-width:900px;">
+      ${titulo(s.titulo, 76).replace('line-height:1.18', 'line-height:1.3; margin:-10px 0 -12px')}
+      ${s.texto ? `<span class="mao" style="font-size:44px; line-height:1.14;">${s.texto}</span>` : ''}
+      ${s.assinatura ? `<span class="mao" style="font-size:46px; color:#A8402A; font-weight:700;">${comCoracao(esc(s.assinatura), 46)}</span>` : ''}</div>`;
   return pagina(ctx, `
     ${orn}
-    ${bloco(660, M + 10, `${titulo(s.titulo, 66)}<p class="sub" style="font-size:31px; max-width:860px;">${s.texto}</p>${s.assinatura ? `<span class="txt-forte" style="font-size:32px; color:${t.acento}; margin-top:8px;">${esc(s.assinatura)}</span>` : ''}`, 22)}
+    ${bloco(topoTxt, 50, `${bilhete}${s.botao ? `<div class="botao" style="margin-top:34px;"><span>${comCoracao(esc(s.botao), 40)}</span></div>` : ''}`, 0)}
     ${logo(ctx)}`, 55);
 }
 
 // DICAS — 4 cartões 2x2 com ícone (post útil, "salvável").
 function slideDicas(ctx, s) {
-  const cw = (W - 2 * M - 32) / 2;
-  const ch = 418;
+  const cw = 466; const ch = 422;
   const cards = s.itens.map((it, i) => {
-    const x = M + (i % 2) * (cw + 32); const y = 372 + Math.floor(i / 2) * (ch + 30);
-    return `<div class="cartao" style="left:${x}px; width:${cw}px; top:${y}px; height:${ch}px; padding:30px 30px; z-index:7; display:flex; flex-direction:column; gap:16px;">
-      <div class="med-ic" style="width:76px; height:76px;">${icone(it.icone, 36, '#FFF8EE')}</div>
-      <span class="txt-forte" style="font-size:35px;">${esc(it.titulo)}</span>
-      <span class="txt-corpo" style="font-size:25px;">${esc(it.texto)}</span>
+    const x = 60 + (i % 2) * (cw + 28); const y = 388 + Math.floor(i / 2) * (ch + 32);
+    return `<div class="cartao" style="left:${x}px; width:${cw}px; top:${y}px; height:${ch}px; padding:34px 34px; z-index:7; display:flex; flex-direction:column; justify-content:center; gap:20px;">
+      <div class="med-ic" style="width:100px; height:100px;">${icone(it.icone, 50, '#FFF8EE')}</div>
+      <span class="txt-forte" style="font-size:41px;">${esc(it.titulo)}</span>
+      <span class="txt-corpo" style="font-size:30px;">${esc(it.texto)}</span>
     </div>`;
   }).join('');
   return pagina(ctx, `
     ${etqTopo(ctx, s.chip)}
-    ${cabecalho(ctx, s, 54)}
+    ${cabecalho(ctx, s)}
     ${cards}
     ${logo(ctx)}`, 25);
 }
 
-// CTA — o fecho de TODO carrossel: valores no link da bio, direct,
-// selos 3D da loja e Pix/cartão.
+// CTA — o fecho dos carrosséis de venda: valores no link da bio, direct,
+// selos 3D da loja e Pix/cartão. Tudo dentro de painéis 3D.
 function slideCta(ctx, s) {
   const t = tk(ctx.tema);
   const medalhao = s.rosto === false
-    ? `<div class="chip-logo" style="position:relative; width:170px; height:170px;"><div class="miolo"><img src="${t.claro ? ctx.logoUri : ctx.medalhaoUri}" alt="Anasor Sobreira"></div></div>`
-    : rosto(ctx, 176);
+    ? `<div class="chip-logo" style="position:relative; width:184px; height:184px;"><div class="miolo"><img src="${t.claro ? ctx.logoUri : ctx.medalhaoUri}" alt="Anasor Sobreira"></div></div>`
+    : rosto(ctx, 184);
   return pagina(ctx, `
-    ${enfeiteTopo(ctx, 60, 0.9, [0.1, 0.24, 0.76, 0.9])}
-    ${bloco(236, M - 10, `
+    ${enfeiteTopo(ctx)}
+    ${bloco(96, 46, `
       ${medalhao}
-      ${titulo(s.titulo, 64)}
-      <p class="sub" style="color:${t.texto}; font-size:33px;">Valores e compra no <b>link da bio</b></p>
-      <div class="botao">${ESTRELA('#FFF')}<span>Link na bio</span></div>
-      <span class="linha-direct">${icone('message', 30, t.acento)}<span>${esc(s.direct || 'Dúvidas? Chama no direct')}</span></span>
-      <div style="height:6px;"></div>
+      ${apoio(ctx, s, { tam: 66 })}
+      <div class="painel" style="padding:26px 40px 28px; display:flex; flex-direction:column; align-items:center; gap:22px; width:840px;">
+        <p class="sub" style="color:${t.texto}; font-size:34px;">Valores e compra no <b>link da bio</b></p>
+        <div class="botao">${ESTRELA('#FFF')}<span>Link na bio</span></div>
+        <span class="linha-direct" style="margin-top:8px;">${icone('message', 30, t.acento)}<span>${esc(s.direct || 'Dúvidas? Chama no direct')}</span></span>
+      </div>
       ${selos(!!s.anjo)}
-      <span class="fita">Pix, crédito ou débito</span>`, 18)}`, 40);
+      <span class="fita">Pix, crédito ou débito</span>`, 36)}`, 40);
 }
 
 const SLIDES = {
-  capa: slideCapa, vitrine: slideVitrine, zoom: slideZoom, praQuem: slidePraQuem, tresJeitos: slideTresJeitos,
-  combina: slideCombina, checklist: slideChecklist, ficha: slideFicha, passos: slidePassos, antesDepois: slideAntesDepois,
+  capa: slideCapa, vitrine: slideVitrine, zoom: slideZoom, macro: slideMacro, praQuem: slidePraQuem, tresJeitos: slideTresJeitos,
+  combina: slideCombina, checklist: slideChecklist, ficha: slideFicha, passos: slidePassos, etapa: slideEtapa, antesDepois: slideAntesDepois,
   mosaico: slideMosaico, contagem: slideContagem, mensagem: slideMensagem, dicas: slideDicas, cta: slideCta,
 };
 
