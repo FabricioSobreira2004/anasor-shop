@@ -667,12 +667,12 @@ ${RODAPE}
     titulo: 'Cuidados com sua peça de cerâmica (post salvável)', ids: [17],
     slides: [
       { tipo: 'capa', layout: 'topo', foto: cat('kit-jogo-de-cha-bule-leiteira-xicaras-petala.jpg'), titulo: 'Como cuidar da<br>sua cerâmica' },
-      // Informação da própria Anasor (18/12): TODA peça pode ir na lava-louças,
+      // Informação da própria Anasor (18/12): toda peça pode ser LAVADA,
       // inclusive prato e vaso decorativo, e todo vaso recebe água direto.
       // Micro-ondas ela não comentou: por isso não aparece (nem sim, nem não).
       { tipo: 'dicas', chip: 'No dia a dia', titulo: 'Na hora de lavar', sub: 'Salve pra consultar depois', itens: [
-        { icone: 'droplet', titulo: 'Lava-louças? Pode!', texto: 'As peças do ateliê vão na máquina, sem problema.' },
-        { icone: 'hand', titulo: 'Ou na pia', texto: 'Lave normalmente, com detergente comum.' },
+        { icone: 'droplet', titulo: 'Pode lavar', texto: 'Todas as peças do ateliê podem ser lavadas normalmente.' },
+        { icone: 'hand', titulo: 'Na pia', texto: 'Água e detergente comum já dão conta.' },
         { icone: 'thermometer', titulo: 'Sem choque térmico', texto: 'Não leve da geladeira direto pro calor, nem o contrário.' },
         { icone: 'sun', titulo: 'Seque bem', texto: 'Deixe secar por completo antes de guardar.' },
       ] },
@@ -696,13 +696,12 @@ _Salve este post pra consultar depois._
 Ganhou (ou deu) uma peça do ateliê de Natal? Com cuidado, ela acompanha você por muitos anos:
 
 **Na hora de lavar**
-🍽️ Pode ir na lava-louças
-🧼 Ou lave normalmente na pia, com detergente comum
+💧 Todas as peças podem ser lavadas normalmente, até pratos e vasos decorativos
+🧼 Na pia, água e detergente comum já dão conta
 🌡️ Evite choque térmico: nada de ir da geladeira direto pro calor (nem o contrário)
 ☀️ Seque bem antes de guardar
 
 **Peças decorativas**
-💧 Todas as peças podem ser lavadas normalmente, inclusive pratos e vasos decorativos
 🖼️ Na parede, use suporte próprio pra prato, bem firme
 🌷 Todos os vasos podem receber flores, com água direto neles
 🚫 Longe de beiradas e lugares de passagem
